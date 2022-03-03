@@ -6,12 +6,12 @@ https://arxiv.org/pdf/1808.08927.pdf
 
 ## Algorithm Overview
 1. Preprocessing to find number of qubits needed
-    a. create clauses 
-    b. simplify clause (by applying classical preprocessing rules)
-    c. construct the Ising Hamiltonian to optimize
+    1. create clauses 
+    2. simplify clause (by applying classical preprocessing rules)
+    3. construct the Ising Hamiltonian to optimize
 2. Apply VQF algorithm
-    a. use QAOA to minimize cost function
-    b. apply BFGS optimization to converge to solution
+    1. use QAOA to minimize cost function
+    2. apply BFGS optimization to converge to solution
 
 ## Group members:
 Andrew Haselhan, Jacky Yu, Jordan Lee, Karmen Wang
