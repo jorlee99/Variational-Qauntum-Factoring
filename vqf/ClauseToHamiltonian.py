@@ -1,7 +1,7 @@
 import pennylane as qml
 from sympy import Symbol, Sum, sympify, Add, Mul, Pow, Number
-from scipy.optimize import minimize
-import torch
+
+
 
 #mixer hamiltonian
 def createAdmixerHam (wires):
@@ -30,6 +30,7 @@ def quantizeMap (clauses):
 
 #possible Cost hamiltonian?
 def createFactoringHam (clauses,VariableHashMap):
+    #Factoring hamiltonian H = 1/2*(1-PauliZ)
     observables = []
     coeffs = []
     for clause in clauses:
@@ -38,6 +39,7 @@ def createFactoringHam (clauses,VariableHashMap):
         elif (clause.func == Mul):
             elements = clause
         for sigma in elements:
+            #if just a constant 
             if sigma.free_symbols == 0:
                 observables.append(qml.Identity(0))
                 coeffs.append(int(sigma))
@@ -62,39 +64,6 @@ def createHamUsingGraph (): #get cost and mixer hamiltonian
 
 def getAnsatz ():
     return
-
-#bfgs optimizer using pytorch
-def torchBFGSOptimizer ():
-    optimizer = torch.optim.LBFGS()
-    return optimizer
-
-#https://pennylane.readthedocs.io/en/stable/introduction/interfaces/numpy.html
-#SEE IF ANSATZ DOES WHAT U WANT IT TO DO
-#BECAUSE NO GUARANTEE ANSATZ IS PASSED PROPERLY
-def numpyBFGSOptimizer (angles, costHam, wires):
-    ansatz = ansatzSetUp(wires,angles)
-    dev = qml.device("qulacs.simulator", wires=wires)
-    @qml.qnode(dev) 
-    def cost():
-        ansatz(angles)
-        return qml.expval(costHam)
-    optimizer = minimize(cost, angles, method='BFGS')
-    return optimizer
-    
-                    
-def qaoa_layer(gamma, beta, costHam, mixerHam):
-    qml.qaoa.cost_layer(gamma, costHam)
-    qml.qaoa.mixer_layer(beta, mixerHam)
-    return
-
-def ansatzSetUp (wires,depth):
-    
-    def qaoaAnsatz (angles, **kwargs):
-        for w in wires:
-            qml.Hadamard(wires=w)
-        qml.layer(qaoa_layer, depth, angles[0], angles[1])
-    return qaoaAnsatz
-
 
 
 
