@@ -5,7 +5,7 @@ from sympy import Symbol, Sum, sympify, Add, Mul, Pow, Number
 
 #mixer hamiltonian
 def createAdmixerHam (wires):
-    H_x = qml.qaoa.mixers.x_mixers(wires)
+    H_x = qml.qaoa.mixers.x_mixer(wires)
     return H_x
 
 #classical energy function
@@ -40,21 +40,43 @@ def createFactoringHam (clauses,VariableHashMap):
             elements = clause
         for sigma in elements:
             #if just a constant 
-            if sigma.free_symbols == 0:
+            if sigma.free_symbols == 0 and sigma.args[0] == Number:
                 observables.append(qml.Identity(0))
-                coeffs.append(int(sigma))
+                coeffs.append(int(sigma.args[0]))
             elif (len(sigma.free_symbols)==1):
                 if (sigma.func == Mul):
-                    coeffs.append(((0.5)*int(sigma.args[0])))
-                    coeffs.append(((-0.5)*int(sigma.args[0])))
+                    coeffs.append(((0.5)*int(sigma.args[0]))) #1 coefficient
+                    coeffs.append(((-0.5)*int(sigma.args[0]))) #Z coefficient
                 else:
-                    coeffs.append(0.5)
-                    coeffs.append(-0.5)
+                    coeffs.append(0.5) #1 coefficient
+                    coeffs.append(-0.5) #Z coefficient
                 symbol = sigma.free_symbols
                 wire = VariableHashMap[symbol]
                 observables.append(qml.Identity(wire))
                 observables.append(qml.PauliZ(wire))
-    #create it for 2 terms
+            #create it for 2 terms
+            elif(len(sigma.free_symbols) == 2 and sigma.func == Mul):
+                if(sigma.args[0] == Number):
+                    coeffs.append((0.5)*int(sigma.args[0])) 
+                    coeffs.append(-(0.5)*int(sigma.args[0]))
+                else:
+                    coeffs.append(0.5) #1 coefficient
+                    coeffs.append(-0.5) #Z coefficient
+                symbol = sigma.free_symbols
+                wire1 = VariableHashMap[symbol[0]]
+                wire2 = VariableHashMap[symbol[1]]
+                observables.append(qml.Identity(wire1))
+                observables.append(qml.PauliZ(wire1))
+                coeffs.append(0.5)
+                coeffs.append(-0.5)
+                observables.append(qml.Identity(wire2))
+                observables.append(qml.PauliZ(wire2))
+    observable_grouping, coeff_grouping = qml.grouping.group_observables(observables,coeffs,'anticommuting','lf')
+    costHamiltonian = [coeff_grouping,observable_grouping]
+    return costHamiltonian
+
+
+
 
 def createGraph ():
     return
