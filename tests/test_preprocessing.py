@@ -1,6 +1,7 @@
 import pytest
 from sympy import Symbol
 from vqf.preprocessing import Preprocessing
+from vqf.preprocessing_rules import rule_1, rule_2, rule_3, rule_4, rule_5
 
 
 @pytest.mark.parametrize(

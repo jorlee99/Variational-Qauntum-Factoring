@@ -1,34 +1,12 @@
-import numpy as np
-from sympy import Symbol, Sum, sympify, Add, Mul, Pow, Number
+from sympy import Symbol, Add, Mul
 
 
-"""
-This module implements section II in part B
-"""
-
-
-def format_for_preprocessing_rules(clause, known_terms):
-    """
-    SIMPLIFIES CLAUSES INTO FORMAT OF PREPROCESSING RULES
-    ref: simplify_clause()
-    """
-    simplified_clause = clause.subs(known_terms).expand()
-    # map our terms to known bits
-    known_terms = {}
-    known_terms = rule_1(clause, known_terms)
-    known_terms = rule_2(clause, known_terms)
-    known_terms = rule_3(clause, known_terms)
-    known_terms = rule_4(clause, known_terms)
-    known_terms = rule_5(clause, known_terms)
-
-    return
-
-
-def rule_1(clause, known_terms):
+def rule_1(clause):
     """
     Applying Rule 1 from Equiation 5
     x * y - 1 = 0 -> x = y = 1
     """
+    known_terms = {}
     num_args = len(clause.args)
     variables = list(clause.free_symbols)
     num_vars = len(variables)
@@ -41,11 +19,12 @@ def rule_1(clause, known_terms):
     return known_terms
 
 
-def rule_2(clause, known_terms):
+def rule_2(clause):
     """
     Applying Rule 2 from Equation 5
     x + y - 1 = 0 -> x * y = 0
     """
+    known_terms = {}
     variables = list(clause.free_symbols)
 
     if len(variables) != 2:
@@ -57,18 +36,20 @@ def rule_2(clause, known_terms):
         if clause.func == Add and len(clause.args) == 3:
             if clause == rule:
                 known_terms[x * y] = 0
-                # if 'p' in str(x):
-                #     known_terms[y] = 1-x
-                # else:
-                #     known_terms[x] = 1-y
+                if "p" in str(x):
+                    known_terms[y] = 1 - x
+                else:
+                    known_terms[x] = 1 - y
     return known_terms
 
 
-def rule_3(clause, known_terms):
+def rule_3(clause):
     """
     Applying Rule 3 from Equation 5
     a - b * x = 0 -> x = 1
     """
+    known_terms = {}
+
     # Check that the clause is adding two terms
     if clause.func == Add and len(clause.args) == 2:
         # Check that the first term is a constant "a"
@@ -96,12 +77,14 @@ def rule_3(clause, known_terms):
 
 
 # No idea if this is working, need help to review with
-def rule_4(clause, known_terms):
+def rule_4(clause):
     """
     Check clause is a sum
     Check every term is not a constant
     """
-    # Check if this is a summation. If the function is not adding, we cannot apply this rule
+    known_terms = {}
+
+    # Check if this is a summation
     if clause.func == Add:
         # Check that there are no constants, otherwise return
         for term in clause.args:
@@ -120,7 +103,9 @@ def rule_4(clause, known_terms):
     return known_terms
 
 
-def rule_5(clause, known_terms):
+def rule_5(clause):
+    known_terms = {}
+
     # Applying Rule 5 from Equation 5                    #expressions that will be appended
     if (
         clause.func == Add
