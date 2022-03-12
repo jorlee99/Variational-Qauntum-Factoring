@@ -69,17 +69,24 @@ def rule_3(clause, known_terms):
     Applying Rule 3 from Equation 5
     a - b * x = 0 -> x = 1
     """
-    # Check that the clause is adding two terms and that the second term is a product of two terms
+    # Check that the clause is adding two terms
     if clause.func == Add and len(clause.args) == 2:
-        print(clause.args[1].args[0].free_symbols)
-        # Check that the first term is a constant "a" and the second term is a constant "b" times a variable "x"
-        if (
-            len(clause.args[0].free_symbols) == 0
-            and clause.args[1].func == Mul
-            and len(clause.args[1].args[0].free_symbols) == 0
-        ):
+        # Check that the first term is a constant "a"
+        if len(clause.args[0].free_symbols) == 0:
             a = clause.args[0]
-            b = clause.args[1].args[0]
+            # Check that second term is a constant "b" times a variable "x"
+            if (
+                clause.args[1].func == Mul
+                and len(clause.args[1].args[0].free_symbols) == 0
+                and len(clause.args[1].free_symbols) != 0
+            ):
+                b = clause.args[1].args[0]
+            # Case where b = 1
+            elif clause.args[1].func == Symbol:
+                b = 1
+            else:
+                return known_terms
+
             # Check that a and b are positive, or both negative (you can factor out the negative from both)
             if (a > 0 and b < 0) or (b > 0 and a < 0):
                 x = clause.args[1] / b
