@@ -1,3 +1,3 @@
 import numpy as np
 import sympy as sp
-from preprocessing import all
+from vqf.preprocessing import all

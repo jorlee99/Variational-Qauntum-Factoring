@@ -1,5 +1,15 @@
 from sympy import Symbol, Add, Mul
 
+from vqf.preprocessing import Preprocessing
+
+
+def rule_0(clause):
+    """
+    Basic simplification rules not described in Equation 5
+    """
+    # Remove carries 
+    max_sum = Preprocessing.max_sum(clause)
+
 
 def rule_1(clause):
     """
@@ -35,7 +45,9 @@ def rule_2(clause):
     if len(variables) == 2:
         if clause.func == Add and len(clause.args) == 3:
             if clause == rule:
+                # Known info about the product
                 known_terms[x * y] = 0
+                # Known info about the terms
                 if "p" in str(x):
                     known_terms[y] = 1 - x
                 else:
@@ -76,11 +88,10 @@ def rule_3(clause):
     return known_terms
 
 
-# No idea if this is working, need help to review with
 def rule_4(clause):
     """
-    Check clause is a sum
-    Check every term is not a constant
+    Applying Rule 4 from Equation 5
+    Sum x_i = 0 -> x_i = 0
     """
     known_terms = {}
 
@@ -91,34 +102,42 @@ def rule_4(clause):
             if len(term.free_symbols) == 0:
                 return known_terms
 
-            for i in range(len(term.args)):
-                if len(term.args[i].free_symbols) == 0:
-                    if term.args[i] < 0:
+            # Check there are no negative terms
+            for arg in term.args:
+                if len(arg.free_symbols) == 0:
+                    if arg < 0:
                         return known_terms
 
         # Apply rule 4
         for term in clause.args:
             known_terms[term] = 0
+    elif clause.func == Symbol or clause.func == Mul:
+        known_terms[clause] = 0
 
     return known_terms
 
 
 def rule_5(clause):
+    """
+    Applying Rule 5 from Equation 5
+    (Sum x_i from i = 1 to a) - a = 0 -> x_i = 1
+    """
     known_terms = {}
 
-    # Applying Rule 5 from Equation 5                    #expressions that will be appended
-    if (
-        clause.func == Add
-    ):  # checking if this is a summation. If the function is not adding, we cannot apply this rule
-        a = 0
-        num_vars = len(clause.free_symbols)
+    # Checking if this is a summation. If the function is not adding, we cannot apply this rule
+    if clause.func == Add:
+        # Get number of summation terms and sum of constants
+        a = num_vars = 0
         for term in clause.args:
-            if term.free_symbols == 0:
+            if len(term.free_symbols) == 0:
                 a -= term
+            else:
+                num_vars += 1
 
-        if (num_vars - a) == 0 and a > 0:
+        # Apply rule 5
+        if num_vars == a and a > 0:
             for term in clause.args:
-                if term.free_symbols != 0:
-                    known_terms[term] = 1  # applying rule 5
+                if len(term.free_symbols) != 0:
+                    known_terms[term] = 1
 
     return known_terms

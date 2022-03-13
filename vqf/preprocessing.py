@@ -1,7 +1,7 @@
 from pennylane import numpy as np
 from sympy import Symbol, sympify, Add, Mul, Number
 
-from preprocessing_rules import rule_1, rule_2, rule_3, rule_4, rule_5
+from vqf.preprocessing_rules import rule_0, rule_1, rule_2, rule_3, rule_4, rule_5
 
 
 class Preprocessing:
@@ -26,7 +26,7 @@ class Preprocessing:
 
         self.clauses = []
 
-    def _max_carry(self, clause):
+    def max_sum(self, clause):
         """
         Calculates maximum number of carry bits for given clause.
         """
@@ -55,9 +55,7 @@ class Preprocessing:
         elif clause.func == Symbol:
             max_sum += 1
 
-        max_carry = int(np.floor(np.log2(max_sum))) if max_sum > 0 else 0
-
-        return max_carry
+        return max_sum
 
     def create_clauses(self):
         """
@@ -81,14 +79,15 @@ class Preprocessing:
             )
 
             # Remove any carry terms above max required carry bit
-            max_carry = self._max_carry(current_clause)
+            max_sum = self.max_sum(current_clause)
+            max_carry = int(np.floor(np.log2(max_sum))) if max_sum > 0 else 0
             for j in range(i + max_carry + 1, n_c):
                 self.z.pop((i, j), None)
 
             # Subtract fourth term
             # The carry terms above j = i + max_carry + 1 were removed, so no need to go up to j = n_c
             for j in range(1, i + max_carry + 1):
-                current_clause -= (2**j) * self.z.get((i, i + j), 0)
+                current_clause -= (2 ** j) * self.z.get((i, i + j), 0)
 
             # Append to list of clauses
             if current_clause != 0:
@@ -98,24 +97,39 @@ class Preprocessing:
         # Apply preproccessing rules (functions)
         known_terms = {}
         simplified_clauses = []
-        simplified_clauses_2 = []
-        
+
         for clause in self.clauses:
+            # known_terms.update(rule_0(clause))
             known_terms.update(rule_1(clause))
             known_terms.update(rule_2(clause))
             known_terms.update(rule_3(clause))
             known_terms.update(rule_4(clause))
-            #known_terms.update(rule_5(clause))
-            simplified_clauses.append(clause.subs(known_terms).expand())
+            known_terms.update(rule_5(clause))
+            simplified_clause = clause.subs(known_terms).expand()
+            if simplified_clause != 0:
+                simplified_clauses.append(simplified_clause)
+
+        # for term, val in known_terms.items:
+        #     if term.func == Symbol and isinstance(val, int):
+        #         if 'p' in term.args:
+        #             i = int(str(term).split('_')[1])
+        #             self.p.update({i: val})
+        #         elif 'q' in term.args:
+        #             i = int(str(term).split('_')[1])
+        #             self.q.update({i: val})
+        #         elif 'z' in term.args:
+        #             j = int(str(term).split('_')[1])
+        #             i = int(str(term).split('_')[1])
+        #             self.z.update({(j, i): val})
 
         print("Unsimplified clauses:")
         for clause in self.clauses:
             print(clause)
-        
+
         print("Known terms:")
         for (term, val) in known_terms.items():
             print(f"{term} = {val}")
-        
+
         print("Simplified clauses:")
         for clause in simplified_clauses:
             print(clause)

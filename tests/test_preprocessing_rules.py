@@ -22,7 +22,10 @@ def test_rule_1(clause, exp_known_terms):
 @pytest.mark.parametrize(
     "clause, exp_known_terms",
     [
-        (Symbol("p_1") + Symbol("q_1") - 1, {Symbol("q_1"): 1 - Symbol("p_1"), Symbol("p_1") * Symbol("q_1"): 0}),
+        (
+            Symbol("p_1") + Symbol("q_1") - 1,
+            {Symbol("q_1"): 1 - Symbol("p_1"), Symbol("p_1") * Symbol("q_1"): 0},
+        ),
         (Symbol("p_1") * Symbol("q_1") - 1, {}),
         (Symbol("p_1") * Symbol("q_1") + 1, {}),
         (Symbol("p_1") * Symbol("q_1") + Symbol("q_2"), {}),
@@ -60,18 +63,11 @@ def test_rule_3(clause, exp_known_terms):
             Symbol("p_1") * Symbol("q_1") + Symbol("q_2"),
             {Symbol("p_1") * Symbol("q_1"): 0, Symbol("q_2"): 0},
         ),
-        (
-            Symbol("q_1") + Symbol("q_2"),
-            {Symbol("q_1"): 0, Symbol("q_2"): 0},
-        ),
-        (
-            Symbol("p_1") * -Symbol("q_1") + Symbol("q_2"),
-            {},
-        ),
-        (
-            Symbol("p_1") * -Symbol("q_1") - Symbol("q_2"),
-            {},
-        ),
+        (Symbol("p_1"), {Symbol("p_1"): 0}),
+        (Symbol("p_1") * Symbol("p_2"), {Symbol("p_1") * Symbol("p_2"): 0}),
+        (Symbol("q_1") + Symbol("q_2"), {Symbol("q_1"): 0, Symbol("q_2"): 0}),
+        (Symbol("p_1") * -Symbol("q_1") + Symbol("q_2"), {}),
+        (Symbol("p_1") * -Symbol("q_1") - Symbol("q_2"), {}),
         (Symbol("q_1") - Symbol("q_2"), {}),
         (-Symbol("q_1") + Symbol("q_2"), {}),
         (Symbol("p_1") + Symbol("q_1") - 1, {}),
@@ -85,13 +81,45 @@ def test_rule_4(clause, exp_known_terms):
     assert known_terms == exp_known_terms
 
 
-# @pytest.mark.parametrize(
-#     "clause, known_terms, exp_known_terms",
-#     [
-#         (
-
-#         )
-#     ]
-# )
-# def test_rule_5(clause, known_terms, exp_known_terms):
-#     pass
+@pytest.mark.parametrize(
+    "clause, exp_known_terms",
+    [
+        (
+            Symbol("p_1") + Symbol("q_2") - 2,
+            {Symbol("p_1"): 1, Symbol("q_2"): 1},
+        ),
+        (
+            Symbol("q_1") + Symbol("q_2") + Symbol("q_3") - 3,
+            {Symbol("q_1"): 1, Symbol("q_2"): 1, Symbol("q_3"): 1},
+        ),
+        (Symbol("p_1") * Symbol("q_1") - 1, {Symbol("p_1") * Symbol("q_1"): 1}),
+        (
+            Symbol("p_1") * -Symbol("q_1") - Symbol("q_2") + 2,
+            {},
+        ),
+        (
+            Symbol("p_1") * Symbol("q_1") + Symbol("q_2"),
+            {},
+        ),
+        (
+            Symbol("q_1") + Symbol("q_2"),
+            {},
+        ),
+        (
+            Symbol("p_1") * -Symbol("q_1") + Symbol("q_2"),
+            {},
+        ),
+        (
+            Symbol("p_1") * -Symbol("q_1") - Symbol("q_2"),
+            {},
+        ),
+        (Symbol("q_1") - Symbol("q_2"), {}),
+        (-Symbol("q_1") + Symbol("q_2"), {}),
+        (Symbol("p_1") + Symbol("q_1") - 1, {}),
+        (Symbol("p_1") * Symbol("q_1") + 1, {}),
+        (1 - Symbol("p_1"), {}),
+    ],
+)
+def test_rule_5(clause, exp_known_terms):
+    known_terms = rule_5(clause)
+    assert known_terms == exp_known_terms
