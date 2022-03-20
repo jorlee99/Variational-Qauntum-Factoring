@@ -1,15 +1,5 @@
 from sympy import Symbol, Add, Mul
 
-from vqf.preprocessing import Preprocessing
-
-
-def rule_0(clause):
-    """
-    Basic simplification rules not described in Equation 5
-    """
-    # Remove carries 
-    max_sum = Preprocessing.max_sum(clause)
-
 
 def rule_1(clause):
     """
@@ -26,6 +16,7 @@ def rule_1(clause):
         if (x * y - 1) == clause:
             known_terms[x] = 1
             known_terms[y] = 1
+            print(f"RULE 1 applied to {clause}. Known terms created: {known_terms}")
     return known_terms
 
 
@@ -48,10 +39,11 @@ def rule_2(clause):
                 # Known info about the product
                 known_terms[x * y] = 0
                 # Known info about the terms
-                if "p" in str(x):
+                if "q" in str(x):
                     known_terms[y] = 1 - x
                 else:
                     known_terms[x] = 1 - y
+                print(f"RULE 2 applied to {clause}. Known terms created: {known_terms}")
     return known_terms
 
 
@@ -84,6 +76,7 @@ def rule_3(clause):
             if (a > 0 and b < 0) or (b > 0 and a < 0):
                 x = clause.args[1] / b
                 known_terms[x] = 1
+                print(f"RULE 3 applied to {clause}. Known terms created: {known_terms}")
 
     return known_terms
 
@@ -106,13 +99,17 @@ def rule_4(clause):
             for arg in term.args:
                 if len(arg.free_symbols) == 0:
                     if arg < 0:
+                        print(f"RULE 4 applied to {clause}. Known terms created: {known_terms}")
                         return known_terms
 
         # Apply rule 4
         for term in clause.args:
             known_terms[term] = 0
+            
     elif clause.func == Symbol or clause.func == Mul:
         known_terms[clause] = 0
+        print(f"RULE 4 applied to {clause}. Known terms created: {known_terms}")
+        
 
     return known_terms
 
@@ -139,5 +136,6 @@ def rule_5(clause):
             for term in clause.args:
                 if len(term.free_symbols) != 0:
                     known_terms[term] = 1
+                    print(f"RULE 5 applied to {clause}. Known terms created: {known_terms}")
 
     return known_terms

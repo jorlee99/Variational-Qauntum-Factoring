@@ -1,7 +1,6 @@
 import pytest
 from sympy import Symbol
 from vqf.preprocessing import Preprocessing
-from vqf.preprocessing_rules import rule_1, rule_2, rule_3, rule_4, rule_5
 
 
 @pytest.mark.parametrize(
@@ -134,3 +133,44 @@ def test_create_clauses(m, exp_z, exp_clauses):
     clauses = preprocessing.clauses
     assert z == exp_z
     assert clauses == exp_clauses
+
+
+@pytest.mark.parametrize(
+    "clause, exp_known_terms",
+    [
+        (   
+            Symbol("p_1") + Symbol("q_1") - 1 - 2 * Symbol("z_1_2"), 
+            {Symbol("z_1_2"): 0}
+        ),
+        (   
+            Symbol("p_2") + Symbol("q_2") - 2 * Symbol("z_2_3") - 1, 
+            {Symbol("z_2_3"): 0}
+        ),
+        (   
+            Symbol("p_1") + Symbol("q_1") - 1 - 2 * Symbol("z_1_2") - 4 * Symbol("z_1_3"), 
+            {Symbol("z_1_2"): 0, Symbol("z_1_3"): 0}
+        ),
+        (   
+            Symbol("p_1") + Symbol("q_1") - 1 - 3 * Symbol("z_1_2") * Symbol("z_1_3"), 
+            {Symbol("z_1_2") * Symbol("z_1_3"): 0}
+        ),
+        (   
+            Symbol("p_1") + Symbol("q_1") - 1 - 1 * Symbol("z_1_2"), 
+            {}
+        ),
+        (   
+            Symbol("p_1") + Symbol("q_1") - 1 - Symbol("z_1_2"), 
+            {}
+        ),
+        (   
+            Symbol("p_1") + Symbol("q_1") - 1 + 2 * Symbol("z_1_2"), 
+            {}
+        ),
+    ],
+)
+def test_trivial_relation_1(clause, exp_known_terms):
+    preprocessing = Preprocessing(0)
+    known_terms = preprocessing.trivial_relation_1(clause)
+    assert known_terms == exp_known_terms
+
+    

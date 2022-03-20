@@ -1,7 +1,7 @@
 from pennylane import numpy as np
-from sympy import Symbol, sympify, Add, Mul, Number
+from sympy import Symbol, sympify, Add, Mul, Number, srepr
 
-from vqf.preprocessing_rules import rule_0, rule_1, rule_2, rule_3, rule_4, rule_5
+from vqf.preprocessing_rules import rule_1, rule_2, rule_3, rule_4, rule_5
 
 
 class Preprocessing:
@@ -26,7 +26,7 @@ class Preprocessing:
 
         self.clauses = []
 
-    def max_sum(self, clause):
+    def _max_sum(self, clause):
         """
         Calculates maximum number of carry bits for given clause.
         """
@@ -79,7 +79,7 @@ class Preprocessing:
             )
 
             # Remove any carry terms above max required carry bit
-            max_sum = self.max_sum(current_clause)
+            max_sum = self._max_sum(current_clause)
             max_carry = int(np.floor(np.log2(max_sum))) if max_sum > 0 else 0
             for j in range(i + max_carry + 1, n_c):
                 self.z.pop((i, j), None)
@@ -96,45 +96,74 @@ class Preprocessing:
     def simplify_clauses(self):
         # Apply preproccessing rules (functions)
         known_terms = {}
-        simplified_clauses = []
 
-        for clause in self.clauses:
-            # known_terms.update(rule_0(clause))
-            known_terms.update(rule_1(clause))
-            known_terms.update(rule_2(clause))
-            known_terms.update(rule_3(clause))
-            known_terms.update(rule_4(clause))
-            known_terms.update(rule_5(clause))
-            simplified_clause = clause.subs(known_terms).expand()
-            if simplified_clause != 0:
-                simplified_clauses.append(simplified_clause)
+        while True:
+            simplified_clauses = []
+            for clause in self.clauses:
+                known_terms.update(self.trivial_relation_1(clause))
+                known_terms.update(self.trivial_relation_2(clause))
+                known_terms.update(rule_1(clause))
+                known_terms.update(rule_2(clause))
+                known_terms.update(rule_3(clause))
+                known_terms.update(rule_4(clause))
+                known_terms.update(rule_5(clause))
+                simplified_clause = clause.subs(known_terms).expand()
+                if simplified_clause != 0:
+                    simplified_clauses.append(simplified_clause)
 
-        # for term, val in known_terms.items:
-        #     if term.func == Symbol and isinstance(val, int):
-        #         if 'p' in term.args:
-        #             i = int(str(term).split('_')[1])
-        #             self.p.update({i: val})
-        #         elif 'q' in term.args:
-        #             i = int(str(term).split('_')[1])
-        #             self.q.update({i: val})
-        #         elif 'z' in term.args:
-        #             j = int(str(term).split('_')[1])
-        #             i = int(str(term).split('_')[1])
-        #             self.z.update({(j, i): val})
+            # for term, val in known_terms.items():
+            #     if term.func == Symbol and isinstance(val, (int, Number)):
+            #         print("hi")
+            #         if 'p' in term.args:
+            #             i = int(str(term).split('_')[1])
+            #             self.p.update({i: val})
+            #         elif 'q' in term.args:
+            #             i = int(str(term).split('_')[1])
+            #             self.q.update({i: val})
+            #         elif 'z' in term.args:
+            #             j = int(str(term).split('_')[1])
+            #             i = int(str(term).split('_')[2])
+            #             self.z.update({(j, i): val})
 
-        print("Unsimplified clauses:")
-        for clause in self.clauses:
-            print(clause)
+            print("Unsimplified clauses:")
+            for clause in self.clauses:
+                print(clause)
 
-        print("Known terms:")
-        for (term, val) in known_terms.items():
-            print(f"{term} = {val}")
+            print("Known terms:")
+            for (term, val) in known_terms.items():
+                print(f"{term} = {val}")
 
-        print("Simplified clauses:")
-        for clause in simplified_clauses:
-            print(clause)
+            print("Simplified clauses:")
+            for clause in simplified_clauses:
+                print(clause)
+
+            # print(f"p_dict: {self.p}")
+            # print(f"q_dict: {self.q}")
+            # print(f"z_dict: {self.z}")
+
+            if self.clauses != simplified_clauses:
+                self.clauses = simplified_clauses
+            else:
+                break
+
+    def trivial_relation_1(self, clause):
+        # Relationship to simplify carry overs
+        max_sum = self._max_sum(clause)
+        known_terms = {}
+
+        if clause.func == Add:
+            for term in clause.args:
+                # Check for negative terms that may be larger than the max sum of the clause
+                if term.func == Mul and isinstance(term.args[0], Number) and -term.args[0] > max_sum:
+                    known_terms[term / term.args[0]] = 0
+        
+        return known_terms
+    
+    def trivial_relation_2(self, clause):
+        known_terms = {}
+        return known_terms
 
 
-preprocessing = Preprocessing(143)
+preprocessing = Preprocessing(35)
 preprocessing.create_clauses()
 preprocessing.simplify_clauses()
