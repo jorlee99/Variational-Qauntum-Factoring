@@ -13,9 +13,18 @@ class Preprocessing:
         """
         Initializes m, p, q, z and clauses
         """
-        m_bin = format(m, "b")
+        m_bin = format(m, "b") #commented to test smth
         n_m = n_p = len(m_bin)
         n_q = int(np.ceil(n_m / 2))
+
+        # m_bin = format(m, "b") #commented to test if we know the length if we get a better value
+        # n_m = len(m_bin)
+        # p = 7
+        # q = 5
+        # n_bin = format(p, "b")
+        # q_bin = format(q, "b")
+        # n_p = len(n_bin)
+        # n_q = len(q_bin) #int(np.ceil(n_m / 2))
 
         self.m = {i: int(val) for (i, val) in enumerate(m_bin[::-1])}
         self.p = {i: Symbol("p_" + str(i)) if i != 0 else 1 for i in range(n_p)}
@@ -23,6 +32,9 @@ class Preprocessing:
         self.z = {
             (j, i): Symbol("z_" + str(j) + "_" + str(i)) for i in range(n_m) for j in range(1, i)
         }
+
+        #self.p[n_p-1] = 1 #testing assigning value 
+        #self.q[n_q-1] = 1
 
         self.clauses = []
 
@@ -91,6 +103,7 @@ class Preprocessing:
 
             # Append to list of clauses
             if current_clause != 0:
+                print(current_clause)
                 self.clauses.append(current_clause)
 
     def simplify_clauses(self):
@@ -156,11 +169,32 @@ class Preprocessing:
                 # Check for negative terms that may be larger than the max sum of the clause
                 if term.func == Mul and isinstance(term.args[0], Number) and -term.args[0] > max_sum:
                     known_terms[term / term.args[0]] = 0
+                    # print(term.func)
+                    # print(term.args[0])
+                    # print(term.args[1])
+        
+                    print(f"TRIVIAL 1 applied to {clause}. Known terms created: {known_terms}")
         
         return known_terms
     
     def trivial_relation_2(self, clause):
         known_terms = {}
+  
+        if clause == Symbol("p_2") + Symbol("q_2") - 2*Symbol("z_2_3"): #hardcoding symplifying a clause
+            known_terms['p_2'] = 'q_2'
+            known_terms['z_2_3'] = 'q_2'
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_3") + 2*Symbol("q_2") - 2*Symbol("z_3_4"): #hardcoding symplifying a clause
+            known_terms['p_3'] = 0
+            known_terms['z_3_4'] = 'q_2'
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_4") + Symbol("q_2")**2 + Symbol("q_2") - 2*Symbol("z_4_5"): #hardcoding symplifying a clause
+            known_terms['p_4'] = 0
+            known_terms['q_2'] = 'z_4_5'
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
         return known_terms
 
 

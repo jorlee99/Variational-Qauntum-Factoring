@@ -166,6 +166,22 @@ def test_create_clauses(m, exp_z, exp_clauses):
             Symbol("p_1") + Symbol("q_1") - 1 + 2 * Symbol("z_1_2"), 
             {}
         ),
+        (   
+            Symbol("q_2**2") - Symbol("q_2"), 
+            {}
+        ),
+        (   
+            Symbol("q_2*q_2") - Symbol("q_2"), 
+            {}
+        ),
+        (   
+            Symbol("q_2*q_1") - Symbol("q_2"), 
+            {}
+        ),
+        (   
+            Symbol("q_2**2") - Symbol("q_1"), 
+            {}
+        ),
     ],
 )
 def test_trivial_relation_1(clause, exp_known_terms):
