@@ -2,14 +2,6 @@ from scipy.optimize import minimize
 import torch
 import pennylane as qml
 
-def find_optimal_QAOA_Angles():
-    beta = 0
-    gamma = 0
-
-
-
-    return beta, gamma
-
 #bfgs optimizer using pytorch
 def torchBFGSOptimizer ():
     optimizer = torch.optim.LBFGS()
