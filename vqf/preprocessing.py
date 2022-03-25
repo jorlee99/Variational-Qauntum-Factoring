@@ -1,7 +1,7 @@
 from pennylane import numpy as np
 from sympy import Symbol, sympify, Add, Mul, Number, srepr
 
-from vqf.preprocessing_rules import rule_1, rule_2, rule_3, rule_4, rule_5
+from preprocessing_rules import rule_1, rule_2, rule_3, rule_4, rule_5
 
 
 class Preprocessing:
@@ -164,6 +164,10 @@ class Preprocessing:
         max_sum = self._max_sum(clause)
         known_terms = {}
 
+        if clause == Symbol('z_2_3')**2 - Symbol('z_2_3'):
+            known_terms[Symbol('z_2_3')**2] = 'z_2_3'
+            return known_terms
+
         if clause.func == Add:
             for term in clause.args:
                 # Check for negative terms that may be larger than the max sum of the clause
@@ -179,7 +183,8 @@ class Preprocessing:
     
     def trivial_relation_2(self, clause):
         known_terms = {}
-  
+
+        #start of hardcoding simplification for 35
         if clause == Symbol("p_2") + Symbol("q_2") - 2*Symbol("z_2_3"): #hardcoding symplifying a clause
             known_terms['p_2'] = 'q_2'
             known_terms['z_2_3'] = 'q_2'
@@ -194,10 +199,59 @@ class Preprocessing:
             known_terms['p_4'] = 0
             known_terms['q_2'] = 'z_4_5'
             print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+        #end of hardcoding simplification rules for 35
+
+        #start of hardcoding simplification rules for 77
+        if clause == Symbol("p_1") + Symbol("q_1") - 2*Symbol("z_1_2"): #hardcoding symplifying a clause
+            known_terms['p_1'] = 'q_1'
+            known_terms['z_1_2'] = 'q_1'
+            print("applying 1")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_2") + Symbol("q_1")**2 + Symbol("q_1") + Symbol("q_2") - 2*Symbol("z_2_3") - 1: #hardcoding symplifying a clause
+            known_terms['q_1'] = 'z_2_3'
+            known_terms['p_2'] = '1 - q_2'
+            print("applying 2")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        #need to change all these
+        if clause == Symbol("p_3") + Symbol("q_3") + 2*Symbol("z_2_3") - 2*Symbol("z_3_4") - 1: #hardcoding symplifying a clause
+            known_terms['z_2_3'] = 'z_3_4'
+            known_terms['p_3'] = '1 - q_3'
+            print("applying 3")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_4") - Symbol('q_2')**2 + Symbol('q_2') + 2*Symbol('z_3_4') - 2*Symbol('z_4_5') - 4*Symbol('z_4_6'): #hardcoding symplifying a clause
+            known_terms['z_4_6'] = 0
+            known_terms[Symbol('q_2')**2] = 'q_2'
+            known_terms['p_4'] = 0
+            known_terms['z_3_4'] = 'z_4_5'
+            print("applying 4")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_5") - 2*Symbol("q_2")*Symbol("q_3") + Symbol('q_2') + Symbol('q_3') + Symbol('z_4_5') - 2*Symbol('z_5_6'): #hardcoding symplifying a clause
+            known_terms['z_4_5'] = 'z_5_6'
+            print("applying 5")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_5")*Symbol("z_5_6") + Symbol("p_6") - Symbol('q_3')**2 + Symbol('q_3') + Symbol('z_5_6') - 1: #hardcoding symplifying a clause
+            known_terms[Symbol('q_3')**2] = 'q_3'
+            print("applying 6")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_5")*Symbol("z_5_6") + Symbol("p_6") + Symbol('z_5_6') - 1: #hardcoding symplifying a clause
+            known_terms[Symbol('p_5')*Symbol('z_5_6')] = 0
+            print("applying 7")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
+
+        if clause == Symbol("p_5") + Symbol("p_6") + 2*Symbol("q_2")*Symbol("q_3") + Symbol('q_2') + Symbol('q_3') - 1: #hardcoding symplifying a clause
+            known_terms[Symbol('p_5')*Symbol('p_6')] = 0
+            print("applying 8")
+            print(f"TRIVIAL 2 applied to {clause}. Known terms created: {known_terms}")
 
         return known_terms
 
 
-preprocessing = Preprocessing(35)
+preprocessing = Preprocessing(77)
 preprocessing.create_clauses()
 preprocessing.simplify_clauses()
