@@ -1,5 +1,5 @@
 import pennylane as qml
-from sympy import Symbol, Sum, sympify, Add, Mul, Pow, Number
+from sympy import Symbol, Sum, sympify, Add, Mul, Pow, Number, expand
 
 
 
@@ -13,15 +13,24 @@ def createEnergy (clauses):
     EnergyState = 0
     for i in range(len(clauses)):
         EnergyState += clauses[i]**2
+
     return EnergyState
 
 #create hashmap of symbols and wires
 def quantizeMap (clauses):
     VariableHashMap = {}
     wireCount = 0
+    H = 0
+
+    for clause in clauses:
+        H += expand(clause**2)
+    
+    print(H)
+
     for clause in clauses:
         if clause != 0:
             for variable in list(clause.free_symbols):
+                print(variable)
                 symbolValue = str(variable)
                 if (symbolValue not in VariableHashMap.keys()):
                     VariableHashMap[symbolValue] = wireCount
@@ -80,8 +89,6 @@ def createFactoringHam (clauses,VariableHashMap):
     return coeffs,observables
 
 # def createGroundStateEncoding (VariableHashMap):
-
-            
 
 # test_clause_equation1 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
 # test_clause_equation2 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
