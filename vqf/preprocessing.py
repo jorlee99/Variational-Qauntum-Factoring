@@ -242,14 +242,16 @@ class Preprocessing:
             pass
 
         # Case where 1 odd term
+        # Ex. p1 + 2*p_3 + 4*q_1 - 2*z_3_5
+        
 
         # Case where 2 odd terms
 
         # Case where 3 odd terms and only 1 of them are numbers
         # Ex. p_1 + q_1 + 1 + 2*z_1_2 - 4*z_2_3
         if len(odd_terms) == 3 and isinstance(odd_terms.args[0], Number):
-            term = odd_terms.args[1] * odd_terms.args[2]
-            known_terms[] = 
+            term = self.trivial_relation_1(term=odd_terms.args[1] * odd_terms.args[2])
+            known_terms[term] = 0
 
         self.apply_rule(clause, known_terms, "TRIVIAL 4")
 
