@@ -93,9 +93,24 @@ def getAnsatz ():
 
 # def createGroundStateEncoding (VariableHashMap):
 
-            
+clauses_35 = [
+    - Symbol("q_1") * Symbol("q_2") + Symbol("q_1")
+]
+
+clauses_143 = [
+    Symbol("p_1") + Symbol("q_1") - 1,
+    Symbol("p_2") + Symbol("q_2") - 1,
+    Symbol("p_2") * Symbol("q_1") + Symbol("p_1") * Symbol("p_2") - 1
+]
+
+clauses_175 = [
+    Symbol("p_1") + Symbol("q_1") + Symbol("r_1") - 1,
+    Symbol("p_1") * Symbol("q_1") + Symbol("q_q") * Symbol("r_1") + Symbol("p_1") * Symbol("r_1")
+]
+
+print(createCostHam(clauses_143))
 
 # test_clause_equation1 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
 # test_clause_equation2 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
 # test_equations = [test_clause_equation1,test_clause_equation2]
-# print(createCostHam(test_equations))
+#print(createCostHam(test_equations))

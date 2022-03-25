@@ -16,7 +16,10 @@ def rule_1(clause):
         if (x * y - 1) == clause:
             known_terms[x] = 1
             known_terms[y] = 1
-            print(f"RULE 1 applied to {clause}. Known terms created: {known_terms}")
+    
+    if known_terms:
+        print(f"RULE 1 applied to {clause}. Known terms created: {known_terms}")
+    
     return known_terms
 
 
@@ -43,7 +46,10 @@ def rule_2(clause):
                     known_terms[y] = 1 - x
                 else:
                     known_terms[x] = 1 - y
-                print(f"RULE 2 applied to {clause}. Known terms created: {known_terms}")
+                
+    if known_terms:
+        print(f"RULE 2 applied to {clause}. Known terms created: {known_terms}")
+
     return known_terms
 
 
@@ -76,7 +82,9 @@ def rule_3(clause):
             if (a > 0 and b < 0) or (b > 0 and a < 0):
                 x = clause.args[1] / b
                 known_terms[x] = 1
-                print(f"RULE 3 applied to {clause}. Known terms created: {known_terms}")
+
+    if known_terms:
+        print(f"RULE 3 applied to {clause}. Known terms created: {known_terms}")
 
     return known_terms
 
@@ -93,23 +101,23 @@ def rule_4(clause):
         # Check that there are no constants, otherwise return
         for term in clause.args:
             if len(term.free_symbols) == 0:
-                return known_terms
+                return {}
 
             # Check there are no negative terms
             for arg in term.args:
                 if len(arg.free_symbols) == 0:
                     if arg < 0:
-                        print(f"RULE 4 applied to {clause}. Known terms created: {known_terms}")
-                        return known_terms
+                        return {}
 
         # Apply rule 4
         for term in clause.args:
             known_terms[term] = 0
-            
+    # Check case for single term
     elif clause.func == Symbol or clause.func == Mul:
         known_terms[clause] = 0
-        print(f"RULE 4 applied to {clause}. Known terms created: {known_terms}")
         
+    if known_terms:
+        print(f"RULE 4 applied to {clause}. Known terms created: {known_terms}")
 
     return known_terms
 
@@ -136,6 +144,8 @@ def rule_5(clause):
             for term in clause.args:
                 if len(term.free_symbols) != 0:
                     known_terms[term] = 1
-                    print(f"RULE 5 applied to {clause}. Known terms created: {known_terms}")
+    
+    if known_terms:
+        print(f"RULE 5 applied to {clause}. Known terms created: {known_terms}")
 
     return known_terms
