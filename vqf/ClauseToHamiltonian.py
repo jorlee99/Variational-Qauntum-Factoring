@@ -1,5 +1,6 @@
 import pennylane as qml
-from sympy import Symbol, Sum, sympify, Add, Mul, Pow, Number, expand
+from preprocessing import *
+from sympy import Symbol, Sum, simplify, Add, Mul, Pow, Number, expand
 
 
 
@@ -23,9 +24,20 @@ def quantizeMap (clauses):
     H = 0
 
     for clause in clauses:
-        H += expand(clause**2)
-    
+        H += clause**2
     print(H)
+    H = expand(H)
+    print(H)
+
+    terms = H.args
+    print(terms)
+    for term in terms:
+        if clause.func == Pow:
+            
+            term = clause.args[0]
+
+
+    # print(H_simp)
 
     for clause in clauses:
         if clause != 0:
@@ -93,4 +105,4 @@ def createFactoringHam (clauses,VariableHashMap):
 # test_clause_equation1 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
 # test_clause_equation2 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
 # test_equations = [test_clause_equation1,test_clause_equation2]
-# print(createCostHam(test_equations))
+#print(createCostHam(test_equations))
