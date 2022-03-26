@@ -21,32 +21,55 @@ def createEnergy (clauses):
 def quantizeMap (clauses):
     VariableHashMap = {}
     wireCount = 0
-    H = 0
+    # H = 0
+    # #x = Symbol('x', real=True)
+    # for clause in clauses:
+    #     H += clause**2
 
-    for clause in clauses:
-        H += clause**2
-    print(H)
-    H = expand(H)
-    print(H)
+    # H = expand(H)
+    # terms = H.args
+    # H_clean = 0
+    # for i, term in enumerate(terms):
+    #     print(f"Term {i}: {term}")
+    #     new_term = term
+    #     if term.func == Pow:
+    #         new_term = term.args[0]
+    #         print(new_term)
 
-    terms = H.args
-    print(terms)
-    for term in terms:
-        if clause.func == Pow:
-            
-            term = clause.args[0]
+    #     elif term.func == Mul:
+    #         variables = term.args
+    #         mul_term = 1
+    #         for variable in variables:
+    #             if variable.func == Pow:
+    #                 mul_term *= variable.args[0]
+    #                 print(mul_term)
+        
+    #     H_clean += new_term
 
 
-    # print(H_simp)
+    # print(f"CLEANED: {H_clean}")
+    # H = simplify(H_clean)
 
+    # for clause in clauses:
+    #     if clause != 0:
+    #         for variable in list(clause.free_symbols):
+    #             symbolValue = str(variable)
+    #             if (symbolValue not in VariableHashMap.keys()):
+    #                 VariableHashMap[symbolValue] = wireCount
+    #                 wireCount+=1
     for clause in clauses:
         if clause != 0:
-            for variable in list(clause.free_symbols):
-                print(variable)
+            H = 0
+            #x = Symbol('x', real=True)
+            for clause in clauses:
+                H += clause**2
+
+            H = expand(H)
+            for variable in list(H.free_symbols):
                 symbolValue = str(variable)
                 if (symbolValue not in VariableHashMap.keys()):
                     VariableHashMap[symbolValue] = wireCount
-                    wireCount+=1
+                    wireCount += 1
     return VariableHashMap, wireCount
 
 #possible Cost hamiltonian?

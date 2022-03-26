@@ -14,7 +14,7 @@ clauses_35 = [
 clauses_143 = [
     Symbol("p_1") + Symbol("q_1") - 1,
     Symbol("p_2") + Symbol("q_2") - 1,
-    Symbol("p_2") * Symbol("q_1") + Symbol("p_1") * Symbol("p_2") - 1
+    Symbol("p_2") * Symbol("q_1") + Symbol("p_1") * Symbol("q_2") - 1
 ]
 
 clauses_175 = [
