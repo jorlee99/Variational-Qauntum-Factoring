@@ -18,4 +18,8 @@ Andrew Haselhan, Jacky Yu, Jordan Lee, Karmen Wang
 
 ## Helpful Resources
 https://arxiv.org/pdf/1411.6758.pdf
+https://quantumcomputing.stackexchange.com/questions/11663/how-to-convert-qubo-problem-to-ising-hamiltonian
+https://quantumcomputing.stackexchange.com/questions/14098/qubo-ising-hamiltonians-and-vqa/14114#14114
+https://github.com/Blueqat/Blueqat
+
 
