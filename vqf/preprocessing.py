@@ -1,5 +1,5 @@
-from pennylane import numpy as np
-from sympy import Symbol, sympify, Add, Mul, Number, srepr, Pow
+import numpy as np
+from sympy import Symbol, sympify, Add, Mul, Number, Pow
 
 
 class Preprocessing:
@@ -11,7 +11,7 @@ class Preprocessing:
         """
         Initializes m, p, q, z and clauses
         """
-        m_bin = format(m, "b") #commented to test smth
+        m_bin = format(m, "b")  # commented to test smth
         n_m = n_p = len(m_bin)
         n_q = int(np.ceil(n_m / 2))
 
@@ -31,11 +31,17 @@ class Preprocessing:
             (j, i): Symbol("z_" + str(j) + "_" + str(i)) for i in range(n_m) for j in range(1, i)
         }
 
-        #self.p[n_p-1] = 1 #testing assigning value 
-        #self.q[n_q-1] = 1
+        # self.p[n_p-1] = 1 #testing assigning value
+        # self.q[n_q-1] = 1
 
         self.clauses = []
         self.known_terms = {}
+
+    def apply_preprocessing(self):
+        self.create_clauses()
+        self.simplify_clauses()
+
+        return self.p, self.q, self.z, self.clauses
 
     def _max_sum(self, clause):
         """
@@ -105,21 +111,47 @@ class Preprocessing:
                 self.clauses.append(current_clause)
 
     def simplify_clauses(self):
-        # Apply preproccessing rules (functions)
+        # Apply preproccessing rules to get p, q, z values
+        initial_clauses = self.clauses.copy()
         clauses = []
 
         while clauses != self.clauses:
             clauses = self.clauses.copy()
 
             for clause_idx in range(len(self.clauses)):
-                self.trivial_relation_1(clause_idx)
-                self.trivial_relation_2(clause_idx)
-                self.trivial_relation_3(clause_idx)
-                self.rule_1(clause_idx)
-                self.rule_2(clause_idx)
-                self.rule_3(clause_idx)
-                self.rule_4(clause_idx)
-                self.rule_5(clause_idx)
+                clause = clauses[clause_idx]
+                clause_simplified = False
+
+                while not clause_simplified:
+                    self.trivial_relation_1(clause_idx)
+                    self.trivial_relation_2(clause_idx)
+                    self.trivial_relation_3(clause_idx)
+                    self.trivial_relation_4(clause_idx)
+                    self.rule_1(clause_idx)
+                    self.rule_2(clause_idx)
+                    self.rule_3(clause_idx)
+                    self.rule_4(clause_idx)
+                    self.rule_5(clause_idx)
+                    if clause == self.clauses[clause_idx]:
+                        clause_simplified = True
+                    else:
+                        clause = self.clauses[clause_idx]
+
+        # Get simplified clauses
+        self.clauses = initial_clauses
+        self.known_terms = {}
+        self.known_terms.update({Symbol("p_" + str(i)): val for i, val in self.p.items()})
+        self.known_terms.update({Symbol("q_" + str(i)): val for i, val in self.q.items()})
+        self.known_terms.update(
+            {Symbol("z_" + str(j) + "_" + str(i)): val for (j, i), val in self.z.items()}
+        )
+
+        for clause_idx in range(len(self.clauses)):
+            self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
+            self.trivial_relation_1(clause_idx)
+            self.trivial_relation_4(clause_idx)
+
+        self.clauses = [clause for clause in self.clauses if clause != 0]
 
     def apply_rule(self, clause, known_terms, rule_name):
         unsimplified_clauses = self.clauses.copy()
@@ -129,7 +161,7 @@ class Preprocessing:
 
         if known_terms:
             print(f"{rule_name} applied to {clause}. Known terms created: {known_terms}")
-        
+
         if unsimplified_clauses != self.clauses:
             self.print_info()
 
@@ -151,25 +183,26 @@ class Preprocessing:
         # Update dictionaires if value is known
         for term, val in self.known_terms.items():
             if term.func == Symbol:
-                if 'p' in str(term):
-                    i = int(str(term).split('_')[1])
+                if "p" in str(term):
+                    i = int(str(term).split("_")[1])
                     self.p.update({i: val})
-                elif 'q' in str(term):
-                    i = int(str(term).split('_')[1])
+                elif "q" in str(term):
+                    i = int(str(term).split("_")[1])
                     self.q.update({i: val})
-                elif 'z' in str(term):
-                    j = int(str(term).split('_')[1])
-                    i = int(str(term).split('_')[2])
+                elif "z" in str(term):
+                    j = int(str(term).split("_")[1])
+                    i = int(str(term).split("_")[2])
                     self.z.update({(j, i): val})
 
     def trivial_relation_1(self, clause_idx=None, clause=None):
         """
         Simplifies x**2 -> x since x is binary
         """
+
         def tr1(clause):
             # Simplify
             known_terms = {}
-            if clause.func == Pow:
+            if clause.func == Pow and clause.args[0].func == Symbol:
                 known_terms[clause] = clause.args[0]
 
             # Repeat for subterms
@@ -198,62 +231,94 @@ class Preprocessing:
         if clause.func == Add:
             for term in clause.args:
                 # Check for negative terms that may be larger than the max sum of the clause
-                if term.func == Mul and isinstance(term.args[0], Number) and -term.args[0] > max_sum:
+                if (
+                    term.func == Mul
+                    and isinstance(term.args[0], Number)
+                    and -term.args[0] > max_sum
+                ):
                     known_terms[term / term.args[0]] = 0
 
         self.apply_rule(clause, known_terms, "TRIVIAL 2")
-    
+
     def trivial_relation_3(self, clause_idx):
         """
-        Currently hardcodes some simplification
+        Untested simplification rule based on odd coefficients of terms
         """
         clause = self.clauses[clause_idx].copy()
-
         known_terms = {}
-  
-        if clause == Symbol("p_2") + Symbol("q_2") - 2*Symbol("z_2_3"): #hardcoding symplifying a clause
-            known_terms[Symbol("p_2")] = Symbol("q_2")
-            known_terms[Symbol("z_2_3")] = Symbol("q_2")
+        odd_coeff_terms = []
 
-        if clause == Symbol("p_3") + 2*Symbol("q_2") - 2*Symbol("z_3_4"): #hardcoding symplifying a clause
-            known_terms[Symbol("p_3")] = 0
-            known_terms[Symbol("z_3_4")] = Symbol("q_2")
-
-        if clause == Symbol("p_4") + 2*Symbol("q_2") - 2*Symbol("z_4_5"): #hardcoding symplifying a clause
-            known_terms[Symbol("p_4")] = 0
-            known_terms[Symbol("z_4_5")] = Symbol("q_2")
-
-        if clause == Symbol("p_4") + Symbol("q_2")**2 + Symbol("q_2") - 2*Symbol("z_4_5"): #hardcoding symplifying a clause
-            known_terms[Symbol("p_4")] = 0
-            known_terms[Symbol("q_2")] = Symbol("z_4_5")
+        # Create list of odd terms
+        if clause.func == Add:
+            for term in clause.args:
+                if (
+                    term.func == Symbol
+                    or (isinstance(term, Number) and term % 2 == 1)
+                    or (
+                        term.func == Mul
+                        and not (isinstance(term.args[0], Number) and term.args[0] % 2 == 0)
+                    )
+                ):
+                    odd_coeff_terms.append(term)
+        # Case where 1 odd term
+        # Term must be 0 or else clause will be odd and equation cannot be satisfied (0 is even)
+        # Ex. 3*p1 + 2*p_3 + 4*q_1 - 2*z_3_5
+        if len(odd_coeff_terms) == 1:
+            term = odd_coeff_terms[0]
+            if term.func == Symbol:
+                known_terms[term] = 0
+            elif term.func == Mul and isinstance(term.args[0], Number):
+                known_terms[term / term.args[0]] = 0
+        # Case where 2 odd terms
+        elif len(odd_coeff_terms) == 2:
+            # Case where one of the odd terms is a number
+            # Other odd term must be 1 or else clause will be odd and cannot be satisfied (0 is even)
+            if isinstance(odd_coeff_terms[0], Number):
+                term = odd_coeff_terms[1]
+                if term.func == Symbol:
+                    known_terms[term] = 1
+                elif term.func == Mul:
+                    for subterm in term.args:
+                        if not isinstance(subterm, Number):
+                            known_terms[subterm] = 1
+            # Case where both odd terms are not numbers
+            # Both odd terms must be the same or else clause will be odd and cannot be satisfied (0 is even)
+            else:
+                terms = odd_coeff_terms if "p" in str(odd_coeff_terms[0]) else odd_coeff_terms[::-1]
+                for i in range(len(terms)):
+                    if terms[i].func == Mul and isinstance(terms[i].args[0], Number):
+                        terms[i] /= terms[i].args[0]
+                known_terms[terms[0]] = terms[1]
+        # Case where 3 odd terms and 1 of them are numbers
+        # One of the odd terms must be 0 or else clause will be odd and cannot be satisfied
+        # Ex. p_1 + q_1 + 1 + 2*z_1_2 - 4*z_2_3
+        elif len(odd_coeff_terms) == 3 and isinstance(odd_coeff_terms[0], Number):
+            known_terms[self.trivial_relation_1(clause=odd_coeff_terms[1] * odd_coeff_terms[2])] = 0
 
         self.apply_rule(clause, known_terms, "TRIVIAL 3")
 
     def trivial_relation_4(self, clause_idx):
         """
-        Untested simplification rule
+        Remove terms
         """
+        clause = self.clauses[clause_idx].copy()
         known_terms = {}
-        odd_terms = []
 
+        coeffs = []
 
-        # Determine odd/even terms
         if clause.func == Add:
-            pass
-
-        # Case where 1 odd term
-        # Ex. p1 + 2*p_3 + 4*q_1 - 2*z_3_5
-        
-
-        # Case where 2 odd terms
-
-        # Case where 3 odd terms and only 1 of them are numbers
-        # Ex. p_1 + q_1 + 1 + 2*z_1_2 - 4*z_2_3
-        if len(odd_terms) == 3 and isinstance(odd_terms.args[0], Number):
-            term = self.trivial_relation_1(term=odd_terms.args[1] * odd_terms.args[2])
-            known_terms[term] = 0
-
-        self.apply_rule(clause, known_terms, "TRIVIAL 4")
+            for term in clause.args:
+                if term.func == Mul and isinstance(term.args[0], Number):
+                    coeffs.append(term.args[0])
+                else:
+                    break
+            if len(coeffs) == len(clause.args):
+                gcd = np.gcd.reduce(coeffs)
+                self.clauses[clause_idx] /= gcd
+                print(
+                    f"TRIVIAL 4 applied to {clause}. Simplified_clause: {self.clauses[clause_idx]}"
+                )
+                self.print_info()
 
     def rule_1(self, clause_idx):
         """
@@ -271,7 +336,7 @@ class Preprocessing:
             if (x * y - 1) == clause:
                 known_terms[x] = 1
                 known_terms[y] = 1
-        
+
         self.apply_rule(clause, known_terms, "RULE 1")
 
     def rule_2(self, clause_idx):
@@ -292,10 +357,10 @@ class Preprocessing:
                         # Known info about the product
                         known_terms[x * y] = 0
                         # Known info about the terms
-                        if "q" in str(x):
-                            known_terms[y] = 1 - x
-                        else:
+                        if "p" in str(x):
                             known_terms[x] = 1 - y
+                        else:
+                            known_terms[y] = 1 - x
 
         self.apply_rule(clause, known_terms, "RULE 2")
 
@@ -338,6 +403,7 @@ class Preprocessing:
         Applying Rule 4 from Equation 5
         Sum x_i = 0 -> x_i = 0
         """
+
         def r4(clause):
             known_terms = {}
 
@@ -356,13 +422,21 @@ class Preprocessing:
 
                 # Apply rule 4
                 for term in clause.args:
-                    known_terms[term] = 0
+                    if term.func == Mul and isinstance(term.args[0], Number):
+                        known_terms[term / term.args[0]] = 0
+                    else:
+                        known_terms[term] = 0
             # Check case for single term
-            elif clause.func == Symbol or clause.func == Mul:
+            elif clause.func == Mul:
+                if isinstance(clause.args[0], Number):
+                    known_terms[clause / clause.args[0]] = 0
+                else:
+                    known_terms[clause] = 0
+            elif clause.func == Symbol:
                 known_terms[clause] = 0
 
             return known_terms
-        
+
         clause = self.clauses[clause_idx].copy()
         known_terms = r4(clause)
 
@@ -393,13 +467,13 @@ class Preprocessing:
                         known_terms[term] = 1
 
         self.apply_rule(clause, known_terms, "RULE 5")
-    
 
-# print("_______________________________________________________________________________________________________________________________________________________________________")
-# preprocessing = Preprocessing(35)
-# preprocessing.create_clauses()
-# clauses = preprocessing.clauses
-# print("Unsimplified clauses:")
-# for clause in clauses:
-#     print(clause)
-# preprocessing.simplify_clauses()
+
+print(
+    "_______________________________________________________________________________________________________________________________________________________________________"
+)
+preprocessing = Preprocessing(143)
+p, q, z, clauses = preprocessing.apply_preprocessing()
+clauses = preprocessing.clauses
+for clause in clauses:
+    print(clause)
