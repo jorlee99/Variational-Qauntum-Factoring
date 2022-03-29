@@ -7,22 +7,14 @@ class Preprocessing:
     Performs classical preprocessing to obtain a list of simplified clauses used for vqf
     """
 
-    def __init__(self, m):
+    def __init__(self, m, known_n_p=None, known_n_q=None):
         """
         Initializes m, p, q, z and clauses
         """
         m_bin = format(m, "b")  # commented to test smth
-        n_m = n_p = len(m_bin)
-        n_q = int(np.ceil(n_m / 2))
-
-        # m_bin = format(m, "b") #commented to test if we know the length if we get a better value
-        # n_m = len(m_bin)
-        # p = 7
-        # q = 5
-        # n_bin = format(p, "b")
-        # q_bin = format(q, "b")
-        # n_p = len(n_bin)
-        # n_q = len(q_bin) #int(np.ceil(n_m / 2))
+        n_m = len(m_bin)
+        n_p = known_n_p if known_n_p else len(m_bin)
+        n_q = known_n_q if known_n_q else int(np.ceil(n_m / 2))
 
         self.m = {i: int(val) for (i, val) in enumerate(m_bin[::-1])}
         self.p = {i: Symbol("p_" + str(i)) if i != 0 else 1 for i in range(n_p)}
@@ -31,8 +23,8 @@ class Preprocessing:
             (j, i): Symbol("z_" + str(j) + "_" + str(i)) for i in range(n_m) for j in range(1, i)
         }
 
-        # self.p[n_p-1] = 1 #testing assigning value
-        # self.q[n_q-1] = 1
+        self.p[n_p - 1] = 1 if known_n_p else self.p[n_p - 1]
+        self.q[n_q - 1] = 1 if known_n_q else self.q[n_q - 1]
 
         self.clauses = []
         self.known_terms = {}
