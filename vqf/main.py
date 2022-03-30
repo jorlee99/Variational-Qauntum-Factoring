@@ -49,14 +49,12 @@ clauses_long = [
 
 
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
-Holder = getHamiltonianCoeffs(clauses_long)
 
-number = Preprocessing(143,4,4)
+number = Preprocessing(35)
 number.apply_preprocessing()
-print(number.clauses)
 
 
-
+Holder = getHamiltonianCoeffs(number.clauses)
 
 
 

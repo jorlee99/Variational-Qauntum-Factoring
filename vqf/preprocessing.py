@@ -36,7 +36,6 @@ class Preprocessing:
     def apply_preprocessing(self):
         self.create_clauses()
         self.simplify_clauses()
-
         return self.p, self.q, self.z, self.clauses
 
     def _max_sum(self, clause):
@@ -134,7 +133,11 @@ class Preprocessing:
                         clause = self.clauses[clause_idx]
 
         # Get simplified clauses
-        self.clauses = initial_clauses
+        for var in self.known_terms:
+            if(self.known_terms[var] != 0 and self.known_terms[var] != 1):
+                self.clauses.append(self.known_terms[var]-var)
+        print("KNOWN: ",self.known_terms)
+        print("CLAUSES: ",self.clauses)
         self.known_terms = {}
         self.known_terms.update({Symbol("p_" + str(i)): val for i, val in self.p.items()})
         self.known_terms.update({Symbol("q_" + str(i)): val for i, val in self.q.items()})
@@ -142,10 +145,11 @@ class Preprocessing:
             {Symbol("z_" + str(j) + "_" + str(i)): val for (j, i), val in self.z.items()}
         )
 
-        for clause_idx in range(len(self.clauses)):
-            self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
-            self.trivial_relation_1(clause_idx)
-            self.trivial_relation_4(clause_idx)
+
+        # for clause_idx in range(len(self.clauses)):
+        #     self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
+        #     self.trivial_relation_1(clause_idx)
+        #     self.trivial_relation_4(clause_idx)
 
         self.clauses = [clause for clause in self.clauses if clause != 0]
 
@@ -170,7 +174,7 @@ class Preprocessing:
         for clause in self.clauses:
             print(clause)
 
-        # self.update_p_q_z()
+        self.update_p_q_z()
         print(f"Updated p: \n{self.p}")
         print(f"Updated q: \n{self.q}")
         print(f"Updated z: \n{self.z}\n")
@@ -231,6 +235,7 @@ class Preprocessing:
                     term.func == Mul
                     and isinstance(term.args[0], Number)
                     and -term.args[0] > max_sum
+                    and "z" in str(term.args[1])
                 ):
                     known_terms[term / term.args[0]] = 0
 
