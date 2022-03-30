@@ -1,5 +1,5 @@
 import pytest
-from sympy import Symbol
+from sympy import Symbol, symbols
 from vqf.preprocessing import Preprocessing
 
 
@@ -184,9 +184,24 @@ def test_create_clauses(m, exp_z, exp_clauses):
         ),
     ],
 )
-def test_trivial_relation_1(clause, exp_known_terms):
+def test_trivial_relation_2(clause, exp_known_terms):
     preprocessing = Preprocessing(0)
-    known_terms = preprocessing.trivial_relation_1(clause)
+    known_terms = preprocessing.trivial_relation_2(clause)
     assert known_terms == exp_known_terms
 
-    
+@pytest.mark.parametrize(
+    "clause, exp_known_terms",
+    [
+        (   
+            Symbol("p_2") + Symbol("q_2") - 2*Symbol("z_2_3"),
+            {Symbol("p_2"): Symbol("q_2"), Symbol("z_2_3"): Symbol("q_2")}
+        ),
+    ]
+)
+def test_trivial_relation_3(clause,  exp_known_terms):
+    preprocessing = Preprocessing(0)
+    preprocessing.clauses.append(clause)
+    preprocessing.trivial_relation_3(0)
+    known_terms = preprocessing.known_terms
+    print(exp_known_terms)
+    assert known_terms == exp_known_terms
