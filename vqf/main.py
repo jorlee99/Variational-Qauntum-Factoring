@@ -3,6 +3,7 @@ import sympy as sp
 from sympy import *
 from preprocessing import *
 from ClauseToHamiltonian import *
+from biprimes_lists import *
 # from optimization import *
 import pennylane as qml
 from blueqat import vqe 
@@ -50,12 +51,12 @@ clauses_long = [
 
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
 
-number = Preprocessing(1207,7,5)
+m, n_p, n_q = factor_187
+
+number = Preprocessing(m, n_p, n_q)
 number.apply_preprocessing()
 
-
 Holder = getHamiltonianCoeffs(number.clauses)
-
 
 
 # expo = e.exp
@@ -173,7 +174,7 @@ hamiltonianBQ_35 = q(0)-q(0)*q(1)
 # 1 q1 q2 1
 # 1 1 0 1
 # 1 0 1 1
-print(hamiltonianBQ_35)
+# print(hamiltonianBQ_35)
 step = 4
 result = vqe.Vqe(vqe.QaoaAnsatz(hamiltonianFromString, step)).run() 
 print(result.most_common(5)) 
@@ -182,7 +183,7 @@ print(SymbolDict)
 
 possibleValueDict = {}
 probValueDict = {}
-for i in range(5):
+for i in range(len(result.most_common(5))):
     j = 0
     for symbol in SymbolDict:
         holder = result.most_common(5)[i][0]

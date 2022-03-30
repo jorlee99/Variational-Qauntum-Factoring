@@ -16,6 +16,9 @@ class Preprocessing:
         self.n_p = known_n_p if known_n_p else len(m_bin)
         self.n_q = known_n_q if known_n_q else int(np.ceil(n_m / 2))
 
+        if self.n_q > self.n_p:
+            self.n_p, self.n_q = self.n_q, self.n_p
+
         self.m = {i: int(val) for (i, val) in enumerate(m_bin[::-1])}
         self.p = {i: Symbol("p_" + str(i)) if i != 0 else 1 for i in range(self.n_p)}
         self.q = {i: Symbol("q_" + str(i)) if i != 0 else 1 for i in range(self.n_q)}
