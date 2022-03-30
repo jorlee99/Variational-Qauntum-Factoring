@@ -50,7 +50,7 @@ clauses_long = [
 
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
 
-number = Preprocessing(35)
+number = Preprocessing(1207,7,5)
 number.apply_preprocessing()
 
 
@@ -178,6 +178,28 @@ step = 4
 result = vqe.Vqe(vqe.QaoaAnsatz(hamiltonianFromString, step)).run() 
 print(result.most_common(5)) 
 print(SymbolDict)
+print(SymbolDict)
+
+possibleValueDict = {}
+probValueDict = {}
+for i in range(5):
+    j = 0
+    for symbol in SymbolDict:
+        holder = result.most_common(5)[i][0]
+        possibleValueDict[symbol] = holder[j]
+        j+=1
+    for term in number.known_terms:
+        if(number.known_terms[term] == 1 or number.known_terms[term] == 0):
+            for k in range(number.n_p):
+                if ((str(term) == ("p_"+str(k))) and (str(term) not in SymbolDict)):
+                    possibleValueDict[term] = number.known_terms[term]
+            for k in range(number.n_q):
+                if ((str(term) == ("q_"+str(k))) and (str(term) not in SymbolDict)):
+                    possibleValueDict[term] = number.known_terms[term]
+    probValueDict[str(possibleValueDict)] = result.most_common(5)[i][1]
+print(probValueDict)
+
+
 
 # map, wires = quantizeMap(clauses_175)
 # print("Map",map)

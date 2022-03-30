@@ -13,19 +13,19 @@ class Preprocessing:
         """
         m_bin = format(m, "b")  # commented to test smth
         n_m = len(m_bin)
-        n_p = known_n_p if known_n_p else len(m_bin)
-        n_q = known_n_q if known_n_q else int(np.ceil(n_m / 2))
+        self.n_p = known_n_p if known_n_p else len(m_bin)
+        self.n_q = known_n_q if known_n_q else int(np.ceil(n_m / 2))
 
         self.m = {i: int(val) for (i, val) in enumerate(m_bin[::-1])}
-        self.p = {i: Symbol("p_" + str(i)) if i != 0 else 1 for i in range(n_p)}
-        self.q = {i: Symbol("q_" + str(i)) if i != 0 else 1 for i in range(n_q)}
+        self.p = {i: Symbol("p_" + str(i)) if i != 0 else 1 for i in range(self.n_p)}
+        self.q = {i: Symbol("q_" + str(i)) if i != 0 else 1 for i in range(self.n_q)}
         self.z = {
             (j, i): Symbol("z_" + str(j) + "_" + str(i)) for i in range(n_m) for j in range(1, i)
         }
 
         if (known_n_p and known_n_q):
-            self.p[n_p-1] = 1
-            self.q[n_q-1] = 1
+            self.p[self.n_p-1] = 1
+            self.q[self.n_q-1] = 1
             self.p[0] = 1
             self.q[0] = 1
             
@@ -134,17 +134,9 @@ class Preprocessing:
 
         # Get simplified clauses
         for var in self.known_terms:
-            if(self.known_terms[var] != 0 and self.known_terms[var] != 1):
+            if(self.known_terms[var] != 0 and self.known_terms[var] != 1 and ("z" not in str(var))):
                 self.clauses.append(self.known_terms[var]-var)
-        print("KNOWN: ",self.known_terms)
-        print("CLAUSES: ",self.clauses)
-        self.known_terms = {}
-        self.known_terms.update({Symbol("p_" + str(i)): val for i, val in self.p.items()})
-        self.known_terms.update({Symbol("q_" + str(i)): val for i, val in self.q.items()})
-        self.known_terms.update(
-            {Symbol("z_" + str(j) + "_" + str(i)): val for (j, i), val in self.z.items()}
-        )
-
+        
 
         # for clause_idx in range(len(self.clauses)):
         #     self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
@@ -152,6 +144,11 @@ class Preprocessing:
         #     self.trivial_relation_4(clause_idx)
 
         self.clauses = [clause for clause in self.clauses if clause != 0]
+
+        print("KNOWN: ",self.known_terms)
+        print("CLAUSES: ",self.clauses)
+        
+            
 
     def apply_rule(self, clause, known_terms, rule_name):
         unsimplified_clauses = self.clauses.copy()
