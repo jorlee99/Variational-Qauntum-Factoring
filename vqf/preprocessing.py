@@ -11,8 +11,10 @@ class Preprocessing:
         """
         Initializes m, p, q, z and clauses
         """
+        self.m_val = m
         m_bin = format(m, "b")  # commented to test smth
         n_m = len(m_bin)
+        self.knownFlag = 1 if known_n_p else 0
         self.n_p = known_n_p if known_n_p else len(m_bin)
         self.n_q = known_n_q if known_n_q else int(np.ceil(n_m / 2))
 
@@ -132,16 +134,14 @@ class Preprocessing:
                     else:
                         clause = self.clauses[clause_idx]
 
+        for clause_idx in range(len(self.clauses)):
+            self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
+            self.trivial_relation_1(clause_idx)
+            self.trivial_relation_4(clause_idx)
         # Get simplified clauses
         for var in self.known_terms:
             if(self.known_terms[var] != 0 and self.known_terms[var] != 1 and ("z" not in str(var))):
                 self.clauses.append(self.known_terms[var]-var)
-        
-
-        # for clause_idx in range(len(self.clauses)):
-        #     self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
-        #     self.trivial_relation_1(clause_idx)
-        #     self.trivial_relation_4(clause_idx)
 
         self.clauses = [clause for clause in self.clauses if clause != 0]
 
@@ -209,7 +209,7 @@ class Preprocessing:
             return known_terms
 
         if clause_idx:
-            clause = self.clauses[clause_idx].copy()
+            clause = self.clauses[clause_idx]
             known_terms = tr1(clause)
             self.apply_rule(clause, known_terms, "TRIVIAL 1")
         elif clause:
@@ -220,7 +220,7 @@ class Preprocessing:
         """
         Simplifies the carries
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         max_sum = self._max_sum(clause)
@@ -242,7 +242,7 @@ class Preprocessing:
         """
         Untested simplification rule based on odd coefficients of terms
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
         odd_coeff_terms = []
 
@@ -299,7 +299,7 @@ class Preprocessing:
         """
         Remove terms
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         coeffs = []
@@ -323,7 +323,7 @@ class Preprocessing:
         Applying Rule 1 from Equiation 5
         x * y - 1 = 0 -> x = y = 1
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
         num_args = len(clause.args)
         variables = list(clause.free_symbols)
@@ -342,7 +342,7 @@ class Preprocessing:
         Applying Rule 2 from Equation 5
         x + y - 1 = 0 -> x * y = 0
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
         variables = list(clause.free_symbols)
 
@@ -367,7 +367,7 @@ class Preprocessing:
         Applying Rule 3 from Equation 5
         a - b * x = 0 -> x = 1
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         # Check that the clause is adding two terms
@@ -435,7 +435,7 @@ class Preprocessing:
 
             return known_terms
 
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = r4(clause)
 
         self.apply_rule(clause, known_terms, "RULE 4")
@@ -445,7 +445,7 @@ class Preprocessing:
         Applying Rule 5 from Equation 5
         (Sum x_i from i = 1 to a) - a = 0 -> x_i = 1
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         # Checking if this is a summation. If the function is not adding, we cannot apply this rule
