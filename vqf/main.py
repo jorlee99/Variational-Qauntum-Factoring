@@ -51,7 +51,7 @@ clauses_long = [
 
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
 
-number = Preprocessing(56153,8,8)
+number = Preprocessing(187,5,4)
 number.apply_preprocessing()
 
 
