@@ -126,7 +126,7 @@ def getHamiltonianCoeffs(clauses):
 
     #print(f"CLEANED: {H_clean}\n")
     H = simplify(H_clean)
-    print(f"SIMPLIFIED: {H}")
+    # print(f"SIMPLIFIED: {H}")
     return H
 
 def teehee(clauses):

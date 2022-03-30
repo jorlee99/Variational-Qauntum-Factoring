@@ -23,8 +23,15 @@ class Preprocessing:
             (j, i): Symbol("z_" + str(j) + "_" + str(i)) for i in range(n_m) for j in range(1, i)
         }
 
-        self.p[n_p - 1] = 1 if known_n_p else self.p[n_p - 1]
-        self.q[n_q - 1] = 1 if known_n_q else self.q[n_q - 1]
+        if (known_n_p and known_n_q):
+            self.p[n_p-1] = 1
+            self.q[n_q-1] = 1
+            self.p[0] = 1
+            self.q[0] = 1
+            self.p[n_p:-1] = 0
+            self.q[n_q:-1] = 0
+        # self.p[n_p - 1] = 1 if known_n_p else self.p[n_p - 1]
+        # self.q[n_q - 1] = 1 if known_n_q else self.q[n_q - 1]
 
         self.clauses = []
         self.known_terms = {}
@@ -166,7 +173,7 @@ class Preprocessing:
         for clause in self.clauses:
             print(clause)
 
-        self.update_p_q_z()
+        # self.update_p_q_z()
         print(f"Updated p: \n{self.p}")
         print(f"Updated q: \n{self.q}")
         print(f"Updated z: \n{self.z}\n")
@@ -461,11 +468,11 @@ class Preprocessing:
         self.apply_rule(clause, known_terms, "RULE 5")
 
 
-print(
-    "_______________________________________________________________________________________________________________________________________________________________________"
-)
-preprocessing = Preprocessing(143)
-p, q, z, clauses = preprocessing.apply_preprocessing()
-clauses = preprocessing.clauses
-for clause in clauses:
-    print(clause)
+# print(
+#     "_______________________________________________________________________________________________________________________________________________________________________"
+# )
+# preprocessing = Preprocessing(143)
+# p, q, z, clauses = preprocessing.apply_preprocessing()
+# clauses = preprocessing.clauses
+# for clause in clauses:
+#     print(clause)
