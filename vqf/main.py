@@ -25,19 +25,39 @@ clauses_175 = [
     Symbol("p_1") * Symbol("q_1") + Symbol("q_1") * Symbol("r_1") + Symbol("p_1") * Symbol("r_1")
 ]
 
+clauses_291311 = [
+    Symbol("p_1") + Symbol("q_1") - 1,
+    Symbol("p_2") + Symbol("q_2") - 1,
+    Symbol("p_5") + Symbol("q_5") - 1,
+    Symbol("p_1")*Symbol("q_2") + Symbol("q_1")*Symbol("p_2") - 1,
+    Symbol("p_2")*Symbol("q_5") + Symbol("q_2")*Symbol("q_5"),
+    Symbol("p_5")*Symbol("q_1") + Symbol("q_5")*Symbol("p_1") - 1
+
+
+]
+
 clauses_long = [
     Symbol("p_3") - 2*Symbol("q_1")*Symbol("q_2") + Symbol("q_1") + Symbol("q_2") + Symbol("q_3") - 2*Symbol("z_3_4") - 1,
     Symbol("p_3")*Symbol("q_1") + Symbol("p_4") - Symbol("q_1")*Symbol("q_3") + Symbol("q_3") + Symbol("z_3_4") - 2*Symbol("z_4_5") - 4*Symbol("z_4_6"),
     Symbol("p_3")*Symbol("q_2") + Symbol("p_4")*Symbol("q_1") + Symbol("p_5") - Symbol("q_2")*Symbol("q_3") + Symbol("q_3") + Symbol("z_4_5") - 2*Symbol("z_5_6") - 4*Symbol("z_5_7"),
     Symbol("p_3")*Symbol("q_3") + Symbol("p_4")*Symbol("q_2") + Symbol("p_5")*Symbol("q_1") + Symbol("p_6") + Symbol("z_4_6") + Symbol("z_5_6") - 2 * Symbol("z_6_7"),
-    Symbol("p_4")*Symbol("q_3") + Symbol("p_5")*Symbol("q_2") + Symbol("p_6")*Symbol("q_1") + Symbol("p_7") + Symbol("z_5_7") + Symbol("z_6_7") - 1
-    # Symbol("p_5")*Symbol("q_3") + Symbol("p_6")*Symbol("q_2") + Symbol("p_7")*Symbol("q_1"),
-    # Symbol("p_6")*Symbol("q_3") + Symbol("p_7")*Symbol("q_2"),
-    # Symbol("p_7")*Symbol("q_3")
+    Symbol("p_4")*Symbol("q_3") + Symbol("p_5")*Symbol("q_2") + Symbol("p_6")*Symbol("q_1") + Symbol("p_7") + Symbol("z_5_7") + Symbol("z_6_7") - 1,
+    Symbol("p_5")*Symbol("q_3") + Symbol("p_6")*Symbol("q_2") + Symbol("p_7")*Symbol("q_1"),
+    Symbol("p_6")*Symbol("q_3") + Symbol("p_7")*Symbol("q_2"),
+    Symbol("p_7")*Symbol("q_3")
 ]
 
-print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
-Holder = getHamiltonianCoeffs(clauses_143)
+
+# print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
+
+number = Preprocessing(35)
+number.apply_preprocessing()
+
+
+Holder = getHamiltonianCoeffs(number.clauses)
+
+
+
 # expo = e.exp
 # print("Coeff = ",coeff,"\r\n")
 # print("Exp = ",expo,"\r\n")
@@ -72,8 +92,8 @@ for variable in list(Holder.free_symbols):
 print("Holder val is ",Holder)
 string_holder = str(Holder)
 
-hamiltonianFromSTring = eval(string_holder)
-print(hamiltonianFromSTring)
+hamiltonianFromString = eval(string_holder)
+# print(hamiltonianFromString)
 
 
 hamiltonianBQ_143 = -3*q(0)-q(1)-q(2)+2*q(0)*q(2)-3*q(1)*q(2)+2*q(0)*q(1)*q(2)-3*q(3)+q(0)*q(3)+2*q(1)*q(3)+2*q(1)*q(2)*q(3)
@@ -155,7 +175,7 @@ hamiltonianBQ_35 = q(0)-q(0)*q(1)
 # 1 0 1 1
 print(hamiltonianBQ_35)
 step = 4
-result = vqe.Vqe(vqe.QaoaAnsatz(hamiltonianFromSTring, step)).run() 
+result = vqe.Vqe(vqe.QaoaAnsatz(hamiltonianFromString, step)).run() 
 print(result.most_common(5)) 
 print(SymbolDict)
 
