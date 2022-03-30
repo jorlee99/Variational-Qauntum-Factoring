@@ -28,10 +28,7 @@ class Preprocessing:
             self.q[n_q-1] = 1
             self.p[0] = 1
             self.q[0] = 1
-            self.p[n_p:-1] = 0
-            self.q[n_q:-1] = 0
-        # self.p[n_p - 1] = 1 if known_n_p else self.p[n_p - 1]
-        # self.q[n_q - 1] = 1 if known_n_q else self.q[n_q - 1]
+            
 
         self.clauses = []
         self.known_terms = {}

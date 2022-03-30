@@ -51,7 +51,7 @@ clauses_long = [
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
 Holder = getHamiltonianCoeffs(clauses_long)
 
-number = Preprocessing(143)
+number = Preprocessing(143,4,4)
 number.apply_preprocessing()
 print(number.clauses)
 
@@ -95,7 +95,7 @@ print("Holder val is ",Holder)
 string_holder = str(Holder)
 
 hamiltonianFromString = eval(string_holder)
-print(hamiltonianFromString)
+# print(hamiltonianFromString)
 
 
 hamiltonianBQ_143 = -3*q(0)-q(1)-q(2)+2*q(0)*q(2)-3*q(1)*q(2)+2*q(0)*q(1)*q(2)-3*q(3)+q(0)*q(3)+2*q(1)*q(3)+2*q(1)*q(2)*q(3)
