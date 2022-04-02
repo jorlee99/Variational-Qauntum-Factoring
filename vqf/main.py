@@ -51,7 +51,7 @@ clauses_long = [
 
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
 
-number = Preprocessing(187,5,4)
+number = Preprocessing(391,5,5)
 number.apply_preprocessing()
 
 
@@ -248,7 +248,7 @@ for i in range(len(pValArr)):
 print(mArr)
 for i in range(len(mArr)):
     # print(number.m_val)
-    if (mArr[i] == number.m_val and (pValArr[i]!=35 or qValArr[i]!=35)):
+    if (mArr[i] == number.m_val and (pValArr[i]!=number.m_val or qValArr[i]!=number.m_val)):
         print("p = ",pValArr[i],"q = ", qValArr[i])
 #for i in probValueDict
     #i[0]
