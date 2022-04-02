@@ -3,10 +3,12 @@ import sympy as sp
 from sympy import *
 from preprocessing import *
 from ClauseToHamiltonian import *
+from biprimes_lists import *
 # from optimization import *
 import pennylane as qml
 from blueqat import vqe 
 from blueqat.pauli import qubo_bit as q 
+import collections
 
 clauses = [0, 0, 0, 0, 0, 0, - Symbol("q_1")*Symbol("q_2") + Symbol("q_1"), 0]
 
@@ -50,12 +52,12 @@ clauses_long = [
 
 # print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
 
-number = Preprocessing(1207,7,5)
+m, n_p, n_q = test_factors["factor_21"]
+
+number = Preprocessing(m, n_p, n_q)
 number.apply_preprocessing()
 
-
 Holder = getHamiltonianCoeffs(number.clauses)
-
 
 
 # expo = e.exp
@@ -173,33 +175,87 @@ hamiltonianBQ_35 = q(0)-q(0)*q(1)
 # 1 q1 q2 1
 # 1 1 0 1
 # 1 0 1 1
-print(hamiltonianBQ_35)
-step = 4
-result = vqe.Vqe(vqe.QaoaAnsatz(hamiltonianFromString, step)).run() 
-print(result.most_common(5)) 
-print(SymbolDict)
-print(SymbolDict)
+# print(hamiltonianBQ_35)
+if Holder != 0:
+    step = 4
+    result = vqe.Vqe(vqe.QaoaAnsatz(hamiltonianFromString, step)).run() 
+    print(result.most_common(5)) 
+    print(SymbolDict)
+    print(SymbolDict)
 
-possibleValueDict = {}
-probValueDict = {}
-for i in range(5):
-    j = 0
-    for symbol in SymbolDict:
-        holder = result.most_common(5)[i][0]
-        possibleValueDict[symbol] = holder[j]
-        j+=1
-    for term in number.known_terms:
-        if(number.known_terms[term] == 1 or number.known_terms[term] == 0):
-            for k in range(number.n_p):
-                if ((str(term) == ("p_"+str(k))) and (str(term) not in SymbolDict)):
-                    possibleValueDict[term] = number.known_terms[term]
-            for k in range(number.n_q):
-                if ((str(term) == ("q_"+str(k))) and (str(term) not in SymbolDict)):
-                    possibleValueDict[term] = number.known_terms[term]
-    probValueDict[str(possibleValueDict)] = result.most_common(5)[i][1]
-print(probValueDict)
+    possibleValueDict = {}
+    probValueDict = {}
+    for i in range(len(result.most_common(5))):
+        j = 0
+        for symbol in SymbolDict:
+            holder = result.most_common(5)[i][0]
+            possibleValueDict[symbol] = holder[j]
+            j+=1
+        for term in number.known_terms:
+            if(number.known_terms[term] == 1 or number.known_terms[term] == 0):
+                for k in range(number.n_p):
+                    if ((str(term) == ("p_"+str(k))) and (str(term) not in SymbolDict)):
+                        possibleValueDict[str(term)] = number.known_terms[term]
+                for k in range(number.n_q):
+                    if ((str(term) == ("q_"+str(k))) and (str(term) not in SymbolDict)):
+                        possibleValueDict[str(term)] = number.known_terms[term]
+        probValueDict[str(possibleValueDict)] = result.most_common(5)[i][1]
+    print(probValueDict)
 
+    p_array = [0]*number.n_p
+    q_array = [0]*number.n_q
+    if(number.knownFlag):
+            p_array[-1] = 1
+            q_array[-1] = 1
+    p_array[0] = 1
+    q_array[0] = 1
+    possibleP = []
+    possibleQ = []
+    for i in probValueDict:
+        print(i)
+        for j in range(len(str(i))):
+            if 'p' == str(i)[j]:
+                p_array[int(str(i)[j+2])] = int(str(i)[j+6])
+            if 'q' == str(i)[j]:
+                q_array[int(str(i)[j+2])] = int(str(i)[j+6])
+        possibleP.append(p_array)
+        possibleQ.append(q_array)
+        p_array = [0]*number.n_p
+        q_array = [0]*number.n_q
+        if(number.knownFlag):
+            p_array[-1] = 1
+            q_array[-1] = 1
+        p_array[0] = 1
+        q_array[0] = 1
+    print(possibleP)
+    print(possibleQ)
 
+    pVal = 0
+    qVal = 0
+    pValArr = []
+    qValArr = []
+    mArr = []
+    for i in range(len(possibleP)):
+        for index,Bit in enumerate(possibleP[i]):
+            pVal += Bit*(2**(index))
+        pValArr.append(pVal)
+        pVal = 0
+    for i in range(len(possibleQ)):
+        for index,Bit in enumerate(possibleQ[i]):
+            qVal += Bit*(2**(index))
+        qValArr.append(qVal)
+        qVal = 0
+    for i in range(len(pValArr)):
+        mArr.append(pValArr[i]*qValArr[i])
+    print(mArr)
+    for i in range(len(mArr)):
+        # print(number.m_val)
+        if (mArr[i] == number.m_val and (pValArr[i]!=35 or qValArr[i]!=35)):
+            print("p = ",pValArr[i],"q = ", qValArr[i])
+else: 
+    print("solved without using quantum")
+#for i in probValueDict
+    #i[0]
 
 # map, wires = quantizeMap(clauses_175)
 # print("Map",map)
