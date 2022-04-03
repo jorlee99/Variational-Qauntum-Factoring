@@ -1,8 +1,5 @@
 import matplotlib.pyplot as plt
 import numpy as np
-import sympy as sp
-import csv
-import time
 from preprocessing import *
 
 
@@ -26,7 +23,7 @@ def plot_probs(probs):
     # )
 
 
-def plot_qubits():
+def plot_qubits(threshold=1e4):
     # get all possible prime values under a threshold
     def get_primes(n):
         primes = []
@@ -50,7 +47,6 @@ def plot_qubits():
         n_qubits = len(variable_holder)
         return n_qubits
 
-    threshold = 1000#1e5
     primes = get_primes(int(np.sqrt(threshold)))
     primes = primes[1:]
 
@@ -58,7 +54,7 @@ def plot_qubits():
     n_qubits_with_preprocessing = []
     m_used= []
 
-    # file_name = "preprocessing_vs_no_results.csv"
+    file_name = "preprocessing_vs_no_results.csv"
     plot_name = "preprocessing_vs_no_plot.png"
     print(primes)
     for p in primes:
@@ -83,9 +79,7 @@ def plot_qubits():
             # apply preprocessing
             test_number.simplify_clauses()
             n_qubits_with_preprocessing.append(get_qubits_from_clauses(test_number.clauses))
-            
-    # print(n_qubits_no_preprocessing)
-    # print(n_qubits_with_preprocessing)
+
 
     fig = plt.figure()
     ax = fig.add_subplot(1, 1, 1)
@@ -98,8 +92,4 @@ def plot_qubits():
     plt.legend()
     plt.savefig(plot_name)
     plt.show()
-            # x, z = assess_number_of_unknowns(p_dict, q_dict, z_dict)
-            # qubits_required_with_preprocessing.append([m, x, z])
-
-
-plot_qubits()
+# plot_qubits(1e6)
