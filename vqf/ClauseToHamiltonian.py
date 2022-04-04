@@ -221,8 +221,8 @@ def resultCleanUp(result, number, SymbolDict):
     print(mArr)
     for i in range(len(mArr)):
         # print(number.m_val)
-        if (mArr[i] == number.m_val and (pValArr[i]!=35 or qValArr[i]!=35)):
-            print("p = ",pValArr[i],"q = ", qValArr[i])
+        if (mArr[i] == number.m_val and (pValArr[i]!=number.m_val and qValArr[i]!=number.m_val)):
+            print("p = ",pValArr[i],"q = ", qValArr[i], "prob = ", result.most_common(5)[i][1]*100, "%")
 
 
 # def createGroundStateEncoding (VariableHashMap):
