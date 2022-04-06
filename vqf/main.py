@@ -43,12 +43,9 @@ hamiltonianBQ_175 = 2*q(0)*q(1)+6*q(0)*q(1)*q(2)+2*q(0)*q(2)+2*q(1)*q(2)-q(0)-q(
 hamiltonianBQ_new143 = 2*q(0)*q(1)*q(2)*q(3) + 2*q(0)*q(2) - q(0)*q(3) - q(0) - q(1)*q(2) + 2*q(1)*q(3) - q(1) - q(2) - q(3)
 hamiltonianBQ_35 = q(0)-q(0)*q(1)
 
+m, n_p, n_q = test_factors["factor_55"]
 
-# print(" the \r\n", getHamiltonianCoeffs(clauses_143), " is holder\r\n")
-
-m, n_p, n_q = test_factors["factor_33667"]
-
-number = Preprocessing(m,n_p,n_q)
+number = Preprocessing(25, 3, 3)
 number.apply_preprocessing()
 
 Holder = getHamiltonianCoeffs(number.clauses)

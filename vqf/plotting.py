@@ -5,7 +5,7 @@ from preprocessing import *
 
 
 
-def plot_probs(probs):
+def plot_probs():
     """Produces a bar plot of measurement outcome probabilities
     labelled by bitstrings.
 
@@ -13,14 +13,27 @@ def plot_probs(probs):
     Args:
         probs (array[float]): An array of measurement outcome probabilities.
     """
-    # n_qubits = int(np.log2(len(probs)))
-    # fig, ax = plt.subplots(figsize=(8, 8))
-    # ax.bar(range(len(probs)), probs[1])
-    # ax.set_xticks(range(len(probs)))
-    # ax.set_xticklabels(
-    #     [str(np.binary_repr(x, n_qubits)) for x in range(len(probs))], 
-    #     rotation=90
-    # )
+
+    number = [25,35,55]
+    highProb = [49.99999999999996,49.999999999999986,49.99999999999997]
+    lowProb = [1.3505711204186077,24.24764991331849,2.091779972030151]
+    qubits = [9,5,9]
+    qubitsAfter = [2,2,2]
+    fig = plt.figure()
+    x = np.arange(len(number))  # the label locations
+    width = 0.2  # the width of the bars
+    ax = fig.add_subplot(1, 1, 1)
+    rects1 = ax.bar(x + 2*width/4,highProb,width,label = "Probability knowing size")
+    rects2 = ax.bar(x - 2*width/4,lowProb,width,label = "Probability without size")
+    rects3 = ax.bar(x - 6*width/4,qubits,width,label = "Number of qubits when not knowing size")
+    rects4 = ax.bar(x + 6*width/4,qubitsAfter,width,label = "Number of qubits when knowing size")
+    ax.bar_label(rects1, padding=3)
+    ax.bar_label(rects2, padding=3)
+    ax.bar_label(rects3, padding=3)
+    ax.bar_label(rects4, padding=3)
+    ax.set_xticks(x, number)
+    plt.legend()
+    plt.show()
 
 
 def plot_qubits(threshold=1e4):
@@ -92,4 +105,4 @@ def plot_qubits(threshold=1e4):
     plt.legend()
     plt.savefig(plot_name)
     plt.show()
-# plot_qubits(1e6)
+plot_probs()

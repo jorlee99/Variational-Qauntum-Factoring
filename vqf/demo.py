@@ -100,11 +100,3 @@ if Holder != 0:
     resultCleanUp(result, number, SymbolDict)
 else: 
     print("solved without using quantum")
-
-
-#Get Hamiltonian Coeefs
-
-#Create a symbol dictionary
-
-#plot results
-# plot_qubits(1e5)
