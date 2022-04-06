@@ -10,9 +10,15 @@ class Preprocessing:
     def __init__(self, m, known_n_p=None, known_n_q=None):
         """
         Initializes m, p, q, z and clauses
+
+        Args:
+            m (int): number to factor
+            known_n_p (int): binary bit length of n_p
+            known_n_q (int): binary bit legnth of n_q
+
         """
         self.m_val = m
-        m_bin = format(m, "b")  # commented to test smth
+        m_bin = format(m, "b")  
         n_m = len(m_bin)
         self.knownFlag = 1 if known_n_p else 0
         self.n_p = known_n_p if known_n_p else len(m_bin)

@@ -3,7 +3,12 @@ from scipy.optimize import minimize
 import pennylane as qml
 import matplotlib.pyplot as plt
 import networkx as nx
+import numpy as np
 
+
+'''
+QAOA Unused source code 
+'''
 def gradientOptimizer (angle_array, costHam, mixerHam, wires):
     print(angle_array)
     dev = qml.device("default.qubit", wires = wires)
