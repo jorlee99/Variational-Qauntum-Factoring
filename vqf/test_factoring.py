@@ -26,7 +26,7 @@ Command to run script:
 for test, parameters in test_factors.items():
     m, n_p, n_q = parameters
     
-    number = Preprocessing(m, n_p, n_q)
+    number = Preprocessing(m)
     number.apply_preprocessing()
 
     Holder = getHamiltonianCoeffs(number.clauses)
@@ -116,7 +116,7 @@ for test, parameters in test_factors.items():
             mArr.append(pValArr[i]*qValArr[i])
 
         for i in range(len(mArr)):
-            if (mArr[i] == number.m_val and (pValArr[i]!=number.m_val or qValArr[i]!=number.m_val)):
+            if (mArr[i] == number.m_val and (pValArr[i]!=number.m_val and qValArr[i]!=number.m_val)):
                 print(f"m = {number.m_val}, p = {pValArr[i]}, q = {qValArr[i]}, qubits = {len(SymbolDict)}, CORRECT")
                 break
 

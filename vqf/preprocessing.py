@@ -137,10 +137,10 @@ class Preprocessing:
                     else:
                         clause = self.clauses[clause_idx]
 
-        for clause_idx in range(len(self.clauses)):
-            self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
-            self.trivial_relation_1(clause_idx)
-            self.trivial_relation_4(clause_idx)
+        # for clause_idx in range(len(self.clauses)):
+        #     self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
+        #     self.trivial_relation_1(clause_idx)
+        #     self.trivial_relation_4(clause_idx)
         # Get simplified clauses
         for var in self.known_terms:
             if(self.known_terms[var] != 0 and self.known_terms[var] != 1 and ("z" not in str(var))):

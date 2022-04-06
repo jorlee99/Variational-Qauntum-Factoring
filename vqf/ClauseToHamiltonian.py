@@ -81,7 +81,7 @@ def createFactoringHam (clause,VariableHashMap):
             pass
     return coeffs, observables
 
-def getHamiltonianCoeffs(clauses):
+def get_qubo_coeffs(clauses):
     H = 0
     #x = Symbol('x', real=True)
     for clause in clauses:
@@ -152,6 +152,78 @@ def teehee(clauses):
     H = H.subs(known_terms).expand()
     print(H)
     return H
+
+def resultCleanUp(result, number, SymbolDict):
+    possibleValueDict = {}
+    probValueDict = {}
+    for i in range(len(result.most_common(5))):
+        j = 0
+        for symbol in SymbolDict:
+            holder = result.most_common(5)[i][0]
+            possibleValueDict[symbol] = holder[j]
+            j+=1
+        for term in number.known_terms:
+            if(number.known_terms[term] == 1 or number.known_terms[term] == 0):
+                for k in range(number.n_p):
+                    if ((str(term) == ("p_"+str(k))) and (str(term) not in SymbolDict)):
+                        possibleValueDict[str(term)] = number.known_terms[term]
+                for k in range(number.n_q):
+                    if ((str(term) == ("q_"+str(k))) and (str(term) not in SymbolDict)):
+                        possibleValueDict[str(term)] = number.known_terms[term]
+        probValueDict[str(possibleValueDict)] = result.most_common(5)[i][1]
+    print(probValueDict)
+
+    p_array = [0]*number.n_p
+    q_array = [0]*number.n_q
+    if(number.knownFlag):
+            p_array[-1] = 1
+            q_array[-1] = 1
+    p_array[0] = 1
+    q_array[0] = 1
+    possibleP = []
+    possibleQ = []
+    for i in probValueDict:
+        print(i)
+        for j in range(len(str(i))):
+            if 'p' == str(i)[j]:
+                p_array[int(str(i)[j+2])] = int(str(i)[j+6])
+            if 'q' == str(i)[j]:
+                q_array[int(str(i)[j+2])] = int(str(i)[j+6])
+        possibleP.append(p_array)
+        possibleQ.append(q_array)
+        p_array = [0]*number.n_p
+        q_array = [0]*number.n_q
+        if(number.knownFlag):
+            p_array[-1] = 1
+            q_array[-1] = 1
+        p_array[0] = 1
+        q_array[0] = 1
+    print(possibleP)
+    print(possibleQ)
+
+    pVal = 0
+    qVal = 0
+    pValArr = []
+    qValArr = []
+    mArr = []
+    for i in range(len(possibleP)):
+        for index,Bit in enumerate(possibleP[i]):
+            pVal += Bit*(2**(index))
+        pValArr.append(pVal)
+        pVal = 0
+    for i in range(len(possibleQ)):
+        for index,Bit in enumerate(possibleQ[i]):
+            qVal += Bit*(2**(index))
+        qValArr.append(qVal)
+        qVal = 0
+    for i in range(len(pValArr)):
+        mArr.append(pValArr[i]*qValArr[i])
+    print(mArr)
+    for i in range(len(mArr)):
+        # print(number.m_val)
+        if (mArr[i] == number.m_val and (pValArr[i]!=number.m_val and qValArr[i]!=number.m_val)):
+            print("p = ",pValArr[i],"q = ", qValArr[i], "prob = ", result.most_common(5)[i][1]*100, "%")
+
 
 # def createGroundStateEncoding (VariableHashMap):
 
