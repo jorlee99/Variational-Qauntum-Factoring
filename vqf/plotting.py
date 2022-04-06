@@ -104,4 +104,3 @@ def plot_qubits(threshold=1e4):
     plt.legend()
     plt.savefig(plot_name)
     plt.show()
-plot_probs()

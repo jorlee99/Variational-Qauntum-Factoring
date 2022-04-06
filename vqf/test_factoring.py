@@ -38,10 +38,8 @@ for test, parameters in test_factors.items():
         if (symbolValue not in SymbolDict.keys()):
             SymbolDict[symbolValue] = index
             index+=1
-    #print(SymbolDict)
     for variable in list(Holder.free_symbols):
         Holder = Holder.subs(variable, str('q('+str(SymbolDict.get(str(variable)))+')'))
-    #print("Holder val is ",Holder)
     string_holder = str(Holder)
 
     hamiltonianFromString = eval(string_holder)
@@ -67,7 +65,6 @@ for test, parameters in test_factors.items():
                         if ((str(term) == ("q_"+str(k))) and (str(term) not in SymbolDict)):
                             possibleValueDict[str(term)] = number.known_terms[term]
             probValueDict[str(possibleValueDict)] = result.most_common(5)[i][1]
-        # print(probValueDict)
 
         p_array = [0]*number.n_p
         q_array = [0]*number.n_q

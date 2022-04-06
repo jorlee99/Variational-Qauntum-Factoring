@@ -47,6 +47,12 @@ class Preprocessing:
     def apply_preprocessing(self):
         '''
         Apply rules to simplify clauses
+
+        Returns: 
+        self.p (Dict) = Updated dictionary holding all the bits of p 
+        self.q (Dict) = Updated dictionary holding all the bits of q
+        self.z (Dict) = Updated dictionary holding all carry bits
+        self.clauses (List) = List holding symbol equations
         '''
         self.create_clauses()
         self.simplify_clauses()
@@ -159,7 +165,7 @@ class Preprocessing:
         
             
 
-    def apply_rule(self, known_terms):
+    def apply_rule(self, clause, known_terms, rule_name):
         '''
         Apply the given rule  by updating the known terms
 
@@ -493,4 +499,3 @@ class Preprocessing:
                         known_terms[term] = 1
 
         self.apply_rule(clause, known_terms, "RULE 5")
-
