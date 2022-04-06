@@ -34,8 +34,12 @@ clauses_291311 = [
     Symbol("p_1")*Symbol("q_2") + Symbol("q_1")*Symbol("p_2") - 1,
     Symbol("p_2")*Symbol("q_5") + Symbol("q_2")*Symbol("q_5"),
     Symbol("p_5")*Symbol("q_1") + Symbol("q_5")*Symbol("p_1") - 1
+]
 
-
+clauses_56153 = [
+    Symbol("p_3")+Symbol("q_3")-1,
+    Symbol("p_4")+Symbol("q_4")-1,
+    Symbol("p_4")* Symbol("q_3") + Symbol("p_3")* Symbol("q_4") -1,
 ]
 
 clauses_long = [

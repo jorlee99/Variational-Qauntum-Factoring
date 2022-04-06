@@ -1,0 +1,81 @@
+m = 35, p = 7, q = 5, qubits = 2, CORRECT
+m = 77, p = 11, q = 7, qubits = 2, CORRECT
+m = 1207, p = 71, q = 17, qubits = 5, CORRECT
+m = 15, No quantum needed
+m = 21, No quantum needed
+m = 33, No quantum needed
+m = 39, No quantum needed
+m = 51, No quantum needed
+m = 57, No quantum needed
+m = 69, No quantum needed
+m = 87, No quantum needed
+m = 93, No quantum needed
+m = 111, No quantum needed
+m = 123, No quantum needed
+m = 129, No quantum needed
+m = 141, No quantum needed
+m = 55, p = 11, q = 5, qubits = 2, CORRECT
+m = 65, p = 13, q = 5, qubits = 2, CORRECT
+m = 85, p = 17, q = 5, qubits = 2, CORRECT
+m = 95, p = 19, q = 5, qubits = 3, CORRECT
+m = 115, p = 23, q = 5, qubits = 2, CORRECT
+m = 145, p = 29, q = 5, qubits = 11, CORRECT
+m = 155, p = 31, q = 5, qubits = 2, CORRECT
+m = 185, p = 37, q = 5, qubits = 2, CORRECT
+m = 205, p = 41, q = 5, qubits = 2, CORRECT
+m = 215, p = 43, q = 5, qubits = 7, CORRECT
+m = 235, p = 47, q = 5, qubits = 6, CORRECT
+m = 49, p = 7, q = 7, qubits = 2, CORRECT
+m = 91, p = 13, q = 7, qubits = 2, CORRECT
+m = 119, p = 17, q = 7, qubits = 4, CORRECT
+m = 133, p = 19, q = 7, qubits = 2, CORRECT
+m = 161, p = 23, q = 7, qubits = 9, CORRECT
+m = 203, p = 29, q = 7, qubits = 2, CORRECT
+m = 217, p = 31, q = 7, qubits = 3, CORRECT
+m = 259, p = 37, q = 7, qubits = 2, CORRECT
+m = 287, p = 41, q = 7, qubits = 4, CORRECT
+m = 301, p = 43, q = 7, qubits = 2, CORRECT
+m = 329, p = 63, q = 7, qubits = 11, INCORRECT
+m = 121, p = 11, q = 11, qubits = 4, CORRECT
+m = 143, p = 13, q = 11, qubits = 4, CORRECT
+m = 187, p = 17, q = 11, qubits = 4, CORRECT
+m = 209, p = 19, q = 11, qubits = 12, CORRECT
+m = 253, p = 29, q = 13, qubits = 10, INCORRECT
+m = 319, p = 29, q = 11, qubits = 8, CORRECT
+m = 341, p = 21, q = 13, qubits = 11, INCORRECT
+m = 407, p = 41, q = 11, qubits = 12, INCORRECT
+m = 451, p = 63, q = 9, qubits = 12, INCORRECT
+m = 473, p = 43, q = 11, qubits = 15, CORRECT
+m = 517, p = 45, q = 9, qubits = 17, INCORRECT
+m = 169, p = 13, q = 13, qubits = 4, CORRECT
+m = 221, p = 29, q = 15, qubits = 10, INCORRECT
+m = 323, p = 17, q = 19, qubits = 6, CORRECT
+m = 299, p = 23, q = 13, qubits = 4, CORRECT
+m = 377, p = 17, q = 9, qubits = 13, INCORRECT
+m = 403, p = 31, q = 13, qubits = 4, CORRECT
+m = 481, p = 49, q = 9, qubits = 15, INCORRECT
+m = 533, p = 55, q = 11, qubits = 16, INCORRECT
+m = 599, p = 63, q = 9, qubits = 12, INCORRECT
+m = 611, p = 43, q = 9, qubits = 15, INCORRECT
+m = 289, p = 17, q = 17, qubits = 5, CORRECT
+m = 391, p = 27, q = 21, qubits = 13, INCORRECT
+m = 493, p = 25, q = 27, qubits = 14, INCORRECT
+m = 527, p = 19, q = 21, qubits = 15, INCORRECT
+m = 629, p = 37, q = 17, qubits = 4, CORRECT
+m = 697, p = 41, q = 17, qubits = 12, CORRECT
+m = 731, p = 43, q = 17, qubits = 4, CORRECT
+m = 799, p = 49, q = 19, qubits = 15, INCORRECT
+m = 361, p = 19, q = 19, qubits = 4, CORRECT
+m = 437, p = 31, q = 29, qubits = 14, INCORRECT
+m = 551, p = 25, q = 25, qubits = 16, INCORRECT
+m = 589, p = 31, q = 23, qubits = 17, INCORRECT
+m = 703, p = 37, q = 19, qubits = 8, CORRECT
+m = 779, p = 39, q = 29, qubits = 15, INCORRECT
+m = 817, p = 35, q = 17, qubits = 18, INCORRECT
+m = 893, p = 61, q = 31, qubits = 17, INCORRECT
+m = 529, p = 27, q = 27, qubits = 18, INCORRECT
+m = 667, p = 21, q = 31, qubits = 12, INCORRECT
+m = 713, p = 19, q = 19, qubits = 16, INCORRECT
+m = 851, p = 37, q = 23, qubits = 16, CORRECT
+m = 943, p = 59, q = 23, qubits = 15, INCORRECT
+m = 989, p = 61, q = 21, qubits = 17, INCORRECT

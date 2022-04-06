@@ -9,6 +9,20 @@ from blueqat import vqe
 from blueqat.pauli import qubo_bit as q 
 import collections
 
+'''
+This is a script to test the factoring the list of m's in biprimes_lists.py
+
+For results please look at the file test_factoring_results.txt in the CPEN-400Q-Final-Project directory
+
+Summary of results:
+    - 81/95 test cases were attempted successfully, the remaining tests were too large to factor
+    - Passed 54/81 of the tests factored correctly, we noticed that test cases failed due to 
+        requiring too many qubits
+
+Command to run script:
+    python3 -m test_factoring.py
+'''
+
 for test, parameters in test_factors.items():
     m, n_p, n_q = parameters
     
