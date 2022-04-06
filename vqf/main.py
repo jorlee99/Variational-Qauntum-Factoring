@@ -92,7 +92,7 @@ n_p = None
 n_q = None
 
 # or use a premade test case from biprimes_lists.py (these include np and nq)
-m, n_p, n_q = test_factors["factor_77"]
+m, n_p, n_q = test_factors["factor_329"]
 
 # Create preprocessing object
 number = Preprocessing(m, n_p, n_q)
