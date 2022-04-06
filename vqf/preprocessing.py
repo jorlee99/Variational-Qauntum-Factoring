@@ -137,10 +137,6 @@ class Preprocessing:
                     else:
                         clause = self.clauses[clause_idx]
 
-        # for clause_idx in range(len(self.clauses)):
-        #     self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
-        #     self.trivial_relation_1(clause_idx)
-        #     self.trivial_relation_4(clause_idx)
         # Get simplified clauses
         for var in self.known_terms:
             if(self.known_terms[var] != 0 and self.known_terms[var] != 1 and ("z" not in str(var))):
@@ -148,8 +144,6 @@ class Preprocessing:
 
         self.clauses = [clause for clause in self.clauses if clause != 0]
 
-        # print("KNOWN: ",self.known_terms)
-        # print("CLAUSES: ",self.clauses)
         
             
 
@@ -158,12 +152,6 @@ class Preprocessing:
         self.known_terms.update(known_terms)
         for i in range(len(self.clauses)):
             self.clauses[i] = self.clauses[i].subs(self.known_terms).expand()
-
-        # if known_terms:
-            # print(f"{rule_name} applied to {clause}. Known terms created: {known_terms}")
-
-        # if unsimplified_clauses != self.clauses:
-        #     self.print_info()
 
     def print_info(self):
         print("Known terms:")
@@ -469,12 +457,3 @@ class Preprocessing:
 
         self.apply_rule(clause, known_terms, "RULE 5")
 
-
-# print(
-#     "_______________________________________________________________________________________________________________________________________________________________________"
-# )
-# preprocessing = Preprocessing(143)
-# p, q, z, clauses = preprocessing.apply_preprocessing()
-# clauses = preprocessing.clauses
-# for clause in clauses:
-#     print(clause)
