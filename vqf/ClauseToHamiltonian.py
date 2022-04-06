@@ -31,55 +31,6 @@ def quantizeMap (clauses):
 
     return VariableHashMap, wireCount
 
-#possible Cost hamiltonian?
-def createFactoringHam (clause,VariableHashMap):
-    #Factoring hamiltonian H = 1/2*(1-PauliZ)
-    observables = []
-    coeffs = []
-    elements = []
-    if (clause.func == Add):
-        elements = clause.args
-    elif (clause.func == Mul):
-        elements = clause
-    print(clause.func)
-    for sigma in elements:
-        #if just a constant 
-        if sigma.free_symbols == 0 and sigma.args[0] == Number:
-            observables.append(qml.Identity(0))
-            coeffs.append(int(sigma.args[0]))
-        elif (len(list(sigma.free_symbols))==1):
-            if (sigma.func == Mul):
-                coeffs.append(((0.5)*int(sigma.args[0]))) #1 coefficient
-                coeffs.append(((-0.5)*int(sigma.args[0]))) #Z coefficient
-            else:
-                coeffs.append(0.5) #1 coefficient
-                coeffs.append(-0.5) #Z coefficient
-            symbol = list(sigma.free_symbols)
-            wire = VariableHashMap[str(symbol[0])]
-            observables.append(qml.Identity(wire))
-            observables.append(qml.PauliZ(wire))
-        #create it for 2 terms
-        elif(len(sigma.free_symbols) == 2 and sigma.func == Mul):
-            if(sigma.args[0] == Number):
-                coeffs.append((0.5)*int(sigma.args[0])) 
-                coeffs.append(-(0.5)*int(sigma.args[0]))
-            else:
-                coeffs.append(0.5) #1 coefficient
-                coeffs.append(-0.5) #Z coefficient
-            symbol = list(sigma.free_symbols)
-            wire1 = VariableHashMap[str(symbol[0])]
-            wire2 = VariableHashMap[str(symbol[1])]
-            observables.append(qml.Identity(wire1))
-            observables.append(qml.PauliZ(wire1))
-            coeffs.append(0.5)
-            coeffs.append(-0.5)
-            observables.append(qml.Identity(wire2))
-            observables.append(qml.PauliZ(wire2))
-        else:
-            print(sigma)
-            print("ERROR: Higher than quadratic terms are not possible")
-            pass
-    return coeffs, observables
 
 def get_qubo_coeffs(clauses):
     H = 0
@@ -127,30 +78,6 @@ def get_qubo_coeffs(clauses):
     #print(f"CLEANED: {H_clean}\n")
     H = simplify(H_clean)
     # print(f"SIMPLIFIED: {H}")
-    return H
-
-def teehee(clauses):
-    def tr1(clause):
-        # Simplify
-        known_terms = {}
-        if clause.func == Pow and clause.args[0].func == Symbol:
-            known_terms[clause] = clause.args[0]
-
-        # Repeat for subterms
-        for term in clause.args:
-            known_terms.update(tr1(term))
-
-        return known_terms
-
-    H = 0
-    #x = Symbol('x', real=True)
-    for clause in clauses:
-        H += clause**2
-
-    H = expand(H)
-    known_terms = tr1(H)
-    H = H.subs(known_terms).expand()
-    print(H)
     return H
 
 def resultCleanUp(result, number, SymbolDict):
@@ -224,10 +151,3 @@ def resultCleanUp(result, number, SymbolDict):
         if (mArr[i] == number.m_val and (pValArr[i]!=number.m_val and qValArr[i]!=number.m_val)):
             print("p = ",pValArr[i],"q = ", qValArr[i], "prob = ", result.most_common(5)[i][1]*100, "%")
 
-
-# def createGroundStateEncoding (VariableHashMap):
-
-# test_clause_equation1 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
-# test_clause_equation2 = Symbol("q_4")*Symbol("p_2") + Symbol("q_3")  - 1
-# test_equations = [test_clause_equation1,test_clause_equation2]
-#print(createCostHam(test_equations))

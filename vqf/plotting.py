@@ -86,7 +86,6 @@ def plot_qubits(threshold=1e4):
             test_number = Preprocessing(m, len(bin(p)[1:]), len(bin(q)[1:]))
             test_number.create_clauses()
 
-            #print(f"{m}: {test_number.clauses}")
             n_qubits_no_preprocessing.append(get_qubits_from_clauses(test_number.clauses))
             
             # apply preprocessing

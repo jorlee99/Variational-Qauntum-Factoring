@@ -26,10 +26,10 @@ Command to run script:
 for test, parameters in test_factors.items():
     m, n_p, n_q = parameters
     
-    number = Preprocessing(m)
+    number = Preprocessing(m,n_p,n_q)
     number.apply_preprocessing()
 
-    Holder = getHamiltonianCoeffs(number.clauses)
+    Holder = get_qubo_coeffs(number.clauses)
 
     SymbolDict = {}
     index = 0
