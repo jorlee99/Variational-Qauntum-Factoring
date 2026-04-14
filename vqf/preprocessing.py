@@ -10,11 +10,22 @@ class Preprocessing:
     def __init__(self, m, known_n_p=None, known_n_q=None):
         """
         Initializes m, p, q, z and clauses
+
+        Args:
+            m (int): number to factor
+            known_n_p (int): binary bit length of n_p
+            known_n_q (int): binary bit legnth of n_q
+
         """
-        m_bin = format(m, "b")  # commented to test smth
+        self.m_val = m
+        m_bin = format(m, "b")  
         n_m = len(m_bin)
+        self.knownFlag = 1 if known_n_p else 0
         self.n_p = known_n_p if known_n_p else len(m_bin)
         self.n_q = known_n_q if known_n_q else int(np.ceil(n_m / 2))
+
+        if self.n_q > self.n_p:
+            self.n_p, self.n_q = self.n_q, self.n_p
 
         self.m = {i: int(val) for (i, val) in enumerate(m_bin[::-1])}
         self.p = {i: Symbol("p_" + str(i)) if i != 0 else 1 for i in range(self.n_p)}
@@ -34,6 +45,15 @@ class Preprocessing:
         self.known_terms = {}
 
     def apply_preprocessing(self):
+        '''
+        Apply rules to simplify clauses
+
+        Returns: 
+        self.p (Dict) = Updated dictionary holding all the bits of p 
+        self.q (Dict) = Updated dictionary holding all the bits of q
+        self.z (Dict) = Updated dictionary holding all carry bits
+        self.clauses (List) = List holding symbol equations
+        '''
         self.create_clauses()
         self.simplify_clauses()
         return self.p, self.q, self.z, self.clauses
@@ -41,6 +61,10 @@ class Preprocessing:
     def _max_sum(self, clause):
         """
         Calculates maximum number of carry bits for given clause.
+
+        Args; clause (List): list of current clauses
+
+        Return: max_sum (int): max possible sum using all bits
         """
         max_sum = 0
 
@@ -106,8 +130,7 @@ class Preprocessing:
                 self.clauses.append(current_clause)
 
     def simplify_clauses(self):
-        # Apply preproccessing rules to get p, q, z values
-        initial_clauses = self.clauses.copy()
+        '''Apply preproccessing rules to get p, q, z values'''
         clauses = []
 
         while clauses != self.clauses:
@@ -136,33 +159,26 @@ class Preprocessing:
         for var in self.known_terms:
             if(self.known_terms[var] != 0 and self.known_terms[var] != 1 and ("z" not in str(var))):
                 self.clauses.append(self.known_terms[var]-var)
-        
-
-        # for clause_idx in range(len(self.clauses)):
-        #     self.clauses[clause_idx] = self.clauses[clause_idx].subs(self.known_terms).expand()
-        #     self.trivial_relation_1(clause_idx)
-        #     self.trivial_relation_4(clause_idx)
 
         self.clauses = [clause for clause in self.clauses if clause != 0]
 
-        print("KNOWN: ",self.known_terms)
-        print("CLAUSES: ",self.clauses)
         
             
 
     def apply_rule(self, clause, known_terms, rule_name):
-        unsimplified_clauses = self.clauses.copy()
+        '''
+        Apply the given rule  by updating the known terms
+
+        Args: known_terms (Dict): Dictinary of known values for a bit
+        '''
         self.known_terms.update(known_terms)
         for i in range(len(self.clauses)):
             self.clauses[i] = self.clauses[i].subs(self.known_terms).expand()
 
-        if known_terms:
-            print(f"{rule_name} applied to {clause}. Known terms created: {known_terms}")
-
-        if unsimplified_clauses != self.clauses:
-            self.print_info()
-
     def print_info(self):
+        '''
+        Print out current status
+        '''
         print("Known terms:")
         for (term, val) in self.known_terms.items():
             print(f"{term} = {val}")
@@ -177,7 +193,7 @@ class Preprocessing:
         print(f"Updated z: \n{self.z}\n")
 
     def update_p_q_z(self):
-        # Update dictionaires if value is known
+        '''Update dictionaires if value is known'''
         for term, val in self.known_terms.items():
             if term.func == Symbol:
                 if "p" in str(term):
@@ -194,10 +210,17 @@ class Preprocessing:
     def trivial_relation_1(self, clause_idx=None, clause=None):
         """
         Simplifies x**2 -> x since x is binary
+
+        Args: clause_idx (int): index of the clause number
+        clause (Symbol): equation holding our unknown terms
+
+        Returns: clauses(List) : list of current clauses
         """
 
         def tr1(clause):
-            # Simplify
+            '''
+            If a square represent x^2 = x
+            '''
             known_terms = {}
             if clause.func == Pow and clause.args[0].func == Symbol:
                 known_terms[clause] = clause.args[0]
@@ -209,7 +232,7 @@ class Preprocessing:
             return known_terms
 
         if clause_idx:
-            clause = self.clauses[clause_idx].copy()
+            clause = self.clauses[clause_idx]
             known_terms = tr1(clause)
             self.apply_rule(clause, known_terms, "TRIVIAL 1")
         elif clause:
@@ -219,8 +242,10 @@ class Preprocessing:
     def trivial_relation_2(self, clause_idx):
         """
         Simplifies the carries
+
+        Args: clause_idx (int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         max_sum = self._max_sum(clause)
@@ -241,8 +266,9 @@ class Preprocessing:
     def trivial_relation_3(self, clause_idx):
         """
         Untested simplification rule based on odd coefficients of terms
+        Args: clause_idx(int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
         odd_coeff_terms = []
 
@@ -298,8 +324,10 @@ class Preprocessing:
     def trivial_relation_4(self, clause_idx):
         """
         Remove terms
+
+        Args: clause_idx(int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         coeffs = []
@@ -313,17 +341,15 @@ class Preprocessing:
             if len(coeffs) == len(clause.args):
                 gcd = np.gcd.reduce(coeffs)
                 self.clauses[clause_idx] /= gcd
-                print(
-                    f"TRIVIAL 4 applied to {clause}. Simplified_clause: {self.clauses[clause_idx]}"
-                )
-                self.print_info()
 
     def rule_1(self, clause_idx):
         """
         Applying Rule 1 from Equiation 5
         x * y - 1 = 0 -> x = y = 1
+
+        Args: clause_idx (int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
         num_args = len(clause.args)
         variables = list(clause.free_symbols)
@@ -341,8 +367,10 @@ class Preprocessing:
         """
         Applying Rule 2 from Equation 5
         x + y - 1 = 0 -> x * y = 0
+        
+        Args: clause_idx (int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
         variables = list(clause.free_symbols)
 
@@ -366,8 +394,10 @@ class Preprocessing:
         """
         Applying Rule 3 from Equation 5
         a - b * x = 0 -> x = 1
+
+        Args: clause_idx (int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         # Check that the clause is adding two terms
@@ -400,6 +430,8 @@ class Preprocessing:
         """
         Applying Rule 4 from Equation 5
         Sum x_i = 0 -> x_i = 0
+
+        Args: clause_idx (int): index of the clause number
         """
 
         def r4(clause):
@@ -435,7 +467,7 @@ class Preprocessing:
 
             return known_terms
 
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = r4(clause)
 
         self.apply_rule(clause, known_terms, "RULE 4")
@@ -444,8 +476,10 @@ class Preprocessing:
         """
         Applying Rule 5 from Equation 5
         (Sum x_i from i = 1 to a) - a = 0 -> x_i = 1
+
+        Args: clause_idx (int): index of the clause number
         """
-        clause = self.clauses[clause_idx].copy()
+        clause = self.clauses[clause_idx]
         known_terms = {}
 
         # Checking if this is a summation. If the function is not adding, we cannot apply this rule
@@ -465,13 +499,3 @@ class Preprocessing:
                         known_terms[term] = 1
 
         self.apply_rule(clause, known_terms, "RULE 5")
-
-
-# print(
-#     "_______________________________________________________________________________________________________________________________________________________________________"
-# )
-# preprocessing = Preprocessing(143)
-# p, q, z, clauses = preprocessing.apply_preprocessing()
-# clauses = preprocessing.clauses
-# for clause in clauses:
-#     print(clause)
