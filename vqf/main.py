@@ -87,9 +87,10 @@ HOW TO USE MAIN SCRIPT:
 """
 
 # enter number to factor here
-m = 0
+m = 32
 n_p = None
 n_q = None
+
 
 # or use a premade test case from biprimes_lists.py (these include np and nq)
 m, n_p, n_q = test_factors["factor_33667"]
